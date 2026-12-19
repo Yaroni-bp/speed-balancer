@@ -1,0 +1,4 @@
+# Code standards (CLAUDE.md): function <= 40 lines, <= 4 params. The lints are enabled in [workspace.lints.clippy] (T004).
+too-many-lines-threshold = 40
+too-many-arguments-threshold = 4
+cognitive-complexity-threshold = 15

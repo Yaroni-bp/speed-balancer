@@ -1,0 +1,38 @@
+[package]
+name = "speedbalancer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# A lib name distinct from the bin avoids an output-file (pdb) collision on msvc.
+[lib]
+name = "speedbalancer_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "speedbalancer"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+# Windows-only shell (ARCHITECTURE §2): on Linux the crate is empty, so the workspace still resolves there.
+[target.'cfg(windows)'.dependencies]
+sb-core = { workspace = true }
+sb-engine = { path = "../crates/sb-engine" }
+winnet = { workspace = true }
+tauri = { version = "=2.12.7", features = ["tray-icon"] }
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-dialog = "=2.8.4"
+tauri-plugin-notification = "=2.8.1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+socket2 = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "sync", "net", "io-util"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, default-features = false, features = ["fmt", "env-filter", "std"] }
+anyhow = { workspace = true }
+
+[lints]
+workspace = true

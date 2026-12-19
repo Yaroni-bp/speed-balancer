@@ -1,0 +1,28 @@
+[package]
+name = "helper"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sb-helper"
+path = "src/main.rs"
+
+[dependencies]
+sb-core = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+winnet = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, default-features = false, features = ["fmt", "env-filter", "std"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time", "sync", "io-util"] }
+tun-rs = { workspace = true, features = ["async"] }
+ipstack = { workspace = true }
+governor = { workspace = true }
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }
+
+[lints]
+workspace = true

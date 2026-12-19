@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Speed Balancer</title>
+  <!-- Master for 32 px and up (ICO 32/48/256, PNG sizes). 16–24 px use app-icon-16.svg. Colours = dark-theme tokens. -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="#181A1B"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="55.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <!-- three channels (ch-1 пісок, ch-2 сталь, ch-3 шавлія) stack into one ember line: widths add up, like the merge diagram -->
+  <g fill="none" stroke-width="14" stroke-linecap="round">
+    <path d="M54 72 C110 72 110 114 158 114" stroke="#D6BC8E"/>
+    <path d="M54 128 H158" stroke="#8EA8C3"/>
+    <path d="M54 184 C110 184 110 142 158 142" stroke="#9DB487"/>
+  </g>
+  <path d="M156 107 H189 A21 21 0 0 1 189 149 H156 Z" fill="#E58A52"/>
+</svg>

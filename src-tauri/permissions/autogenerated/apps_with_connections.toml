@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-apps-with-connections"
+description = "Enables the apps_with_connections command without any pre-configured scope."
+commands.allow = ["apps_with_connections"]
+
+[[permission]]
+identifier = "deny-apps-with-connections"
+description = "Denies the apps_with_connections command without any pre-configured scope."
+commands.deny = ["apps_with_connections"]

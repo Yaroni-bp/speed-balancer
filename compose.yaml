@@ -1,0 +1,59 @@
+# Limits: toolchain 5 GB / 6 CPU + web 512 MB / 1 CPU = 5.5 GB, under the 9 GB Docker cap minus 1 GB.
+name: speedbalancer
+
+x-base: &base
+  image: speedbalancer-toolchain:1
+  build:
+    context: .
+    target: toolchain
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  # pnpm 12 reads pnpm_config_*; without it the store lands inside node_modules. A service's own environment: replaces this block.
+  environment:
+    pnpm_config_store_dir: /home/dev/.local/share/pnpm/store
+  volumes:
+    - .:/app
+    - target:/app/target
+    # A linked worktree gets its own node_modules (SB_NODE_MODULES, set by export_tree_env in scripts/lib.sh).
+    - ${SB_NODE_MODULES:-node-modules}:/app/node_modules
+    - probe-node-modules:/app/docker/hello-tauri/node_modules
+    - cargo-registry:/home/dev/.cargo/registry
+    - cargo-git:/home/dev/.cargo/git
+    - pnpm-store:/home/dev/.local/share/pnpm
+    - user-cache:/home/dev/.cache
+    - xwin-cache:/xwin-cache
+
+services:
+  # One-off runs only: scripts/tc.sh <cmd>
+  toolchain:
+    <<: *base
+    deploy:
+      resources:
+        limits: {memory: 5g, cpus: "6"}
+
+  # Vite browser preview (ARCHITECTURE §13), localhost only
+  web:
+    <<: *base
+    command: ["sh", "-c", "pnpm install --frozen-lockfile && exec pnpm exec vite --host 0.0.0.0 --port 5173 --strictPort"]
+    ports: ["127.0.0.1:${WEB_PORT:-5173}:5173"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:5173/"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    deploy:
+      resources:
+        limits: {memory: 512m, cpus: "1"}
+
+volumes:
+  target:
+  node-modules:
+  tree-node-modules:
+    name: speedbalancer_node-modules-${SB_TREE:-main}
+  probe-node-modules:
+  cargo-registry:
+  cargo-git:
+  pnpm-store:
+  user-cache:
+  xwin-cache:

@@ -1,0 +1,230 @@
+{
+  "ext_name": {
+    "message": "Speed Balancer",
+    "description": "Extension name (manifest name, ≤ 45)"
+  },
+  "ext_description": {
+    "message": "Надсилає завантаження з браузера в Speed Balancer — він качає через кілька інтернет-каналів одразу.",
+    "description": "Manifest description, ≤ 132 characters"
+  },
+  "ext_action_connected": {
+    "message": "Speed Balancer — підключено",
+    "description": "Toolbar button tooltip (chrome.action.setTitle)"
+  },
+  "ext_action_notRunning": {
+    "message": "Speed Balancer — застосунок закрито, запуститься сам",
+    "description": "Toolbar tooltip: host found, app not running"
+  },
+  "ext_action_notInstalled": {
+    "message": "Speed Balancer — застосунок не знайдено",
+    "description": "Toolbar tooltip: native host missing"
+  },
+  "ext_action_off": {
+    "message": "Speed Balancer — перехоплення вимкнено",
+    "description": "Toolbar tooltip: switch off"
+  },
+  "ext_action_attention": {
+    "message": "Speed Balancer — останнє завантаження пішло не так, відкрийте, щоб побачити",
+    "description": "Toolbar tooltip while the ! badge shows"
+  },
+  "ext_action_badge": {
+    "message": "!",
+    "description": "Badge text after a fallback or a failed send; cleared when the popup opens"
+  },
+  "ext_menu_link": {
+    "message": "Завантажити через Speed Balancer",
+    "description": "Link context-menu item (FR-046)"
+  },
+  "ext_popup_title": {
+    "message": "Speed Balancer",
+    "description": "Popup heading"
+  },
+  "ext_status_checking": {
+    "message": "Перевіряємо…",
+    "description": "Badge while the ping is in flight"
+  },
+  "ext_status_connected": {
+    "message": "Підключено",
+    "description": "Badge: pong running"
+  },
+  "ext_status_notRunning": {
+    "message": "Закрито",
+    "description": "Badge: pong notRunning (neutral, not an error)"
+  },
+  "ext_status_notInstalled": {
+    "message": "Не знайдено",
+    "description": "Badge: native host missing"
+  },
+  "ext_line_checking": {
+    "message": "Зв’язуємося із застосунком на цьому комп’ютері."
+  },
+  "ext_line_connected": {
+    "message": "Speed Balancer працює. Кожне завантаження ви підтверджуєте в ньому, перш ніж воно почнеться."
+  },
+  "ext_line_notRunning": {
+    "message": "Застосунок закрито — він запуститься сам, щойно браузер почне завантаження."
+  },
+  "ext_line_notInstalled": {
+    "message": "Без застосунку завантаження лишаються в браузері. Встановіть Speed Balancer на цей комп’ютер і перевірте ще раз."
+  },
+  "ext_recheck": {
+    "message": "Перевірити ще раз",
+    "description": "Secondary button: sends a new ping"
+  },
+  "ext_catch": {
+    "message": "Перехоплювати завантаження браузера",
+    "description": "Switch label (FR-046), default on"
+  },
+  "ext_catch_on": {
+    "message": "Файли від 1 МБ і без відомого розміру йдуть у Speed Balancer. Менші лишаються в браузері."
+  },
+  "ext_catch_off": {
+    "message": "Вимкнено — усе завантажує браузер. «Завантажити через Speed Balancer» у меню посилання працює й далі."
+  },
+  "ext_recent": {
+    "message": "Останні",
+    "description": "List heading, up to 5 items"
+  },
+  "ext_recent_clear": {
+    "message": "Очистити",
+    "description": "Ghost button in the list heading"
+  },
+  "ext_recent_empty": {
+    "message": "Ще нічого не передано"
+  },
+  "ext_recent_emptyBody": {
+    "message": "Почніть завантаження в браузері або клацніть посилання правою кнопкою → «Завантажити через Speed Balancer»."
+  },
+  "ext_recent_privacy": {
+    "message": "Список зникає, коли ви закриваєте браузер, і зберігає лише назву файлу та сайт."
+  },
+  "ext_recent_magnet": {
+    "message": "magnet-посилання",
+    "description": "Site slot for a magnet item"
+  },
+  "ext_item_sending": {
+    "message": "Передаємо…",
+    "description": "Item status while waiting for the reply (≤ 10 s)"
+  },
+  "ext_item_sent": {
+    "message": "Передано",
+    "description": "Item status: accepted — the app shows the confirm dialog"
+  },
+  "ext_item_inBrowser": {
+    "message": "У браузері",
+    "description": "Item status: fallback, the browser downloads it"
+  },
+  "ext_item_notSent": {
+    "message": "Не передано",
+    "description": "Item status: nothing downloads (magnet or unsupported link)"
+  },
+  "ext_item_sent_tip": {
+    "message": "Підтвердьте його у вікні Speed Balancer.",
+    "description": "Tooltip on Sent"
+  },
+  "ext_fb_notFound_title": {
+    "message": "Speed Balancer не знайдено — завантажено в браузері",
+    "description": "Verbatim from the contract"
+  },
+  "ext_fb_notFound_body": {
+    "message": "«$NAME$» завантажує браузер. Встановіть застосунок, щоб наступні файли йшли через нього.",
+    "description": "name = file name",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_timeout_title": {
+    "message": "Speed Balancer не відповів за 10 с — завантажено в браузері",
+    "description": "No accepted within NM_REPLY_TIMEOUT_MS"
+  },
+  "ext_fb_timeout_body": {
+    "message": "«$NAME$» завантажує браузер. Якщо застосунок не відповідає, перезапустіть його.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_appUnavailable_title": {
+    "message": "Speed Balancer не запустився — завантажено в браузері",
+    "description": "refused/appUnavailable"
+  },
+  "ext_fb_appUnavailable_body": {
+    "message": "«$NAME$» завантажує браузер. Відкрийте Speed Balancer вручну — наступні файли підуть через нього.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_rateLimited_title": {
+    "message": "Забагато за хвилину — завантажено в браузері",
+    "description": "refused/rateLimited"
+  },
+  "ext_fb_rateLimited_body": {
+    "message": "Speed Balancer приймає до 10 завантажень за хвилину. «$NAME$» завантажує браузер.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_queueFull_title": {
+    "message": "20 завантажень уже чекають — завантажено в браузері",
+    "description": "refused/queueFull"
+  },
+  "ext_fb_queueFull_body": {
+    "message": "Підтвердьте або скасуйте їх у Speed Balancer. «$NAME$» завантажує браузер.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_invalid_title": {
+    "message": "Speed Balancer не прийняв посилання — завантажено в браузері",
+    "description": "refused/invalid"
+  },
+  "ext_fb_invalid_body": {
+    "message": "Посилання задовге або в непідтримуваному форматі. «$NAME$» завантажує браузер.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_magnet_title": {
+    "message": "Magnet-посилання не передано",
+    "description": "Context menu on a magnet link failed; the browser can't take over"
+  },
+  "ext_fb_magnet_body": {
+    "message": "Браузер не завантажує magnet-посилання сам. Запустіть Speed Balancer і спробуйте ще раз."
+  },
+  "ext_fb_magnetNotFound_body": {
+    "message": "Speed Balancer не знайдено, а браузер не завантажує magnet-посилання сам. Встановіть застосунок.",
+    "description": "Magnet + native host missing"
+  },
+  "ext_fb_unsupported_title": {
+    "message": "Це посилання не передано",
+    "description": "Context menu on a javascript:/blob:/data:/file: link"
+  },
+  "ext_fb_unsupported_body": {
+    "message": "Speed Balancer приймає лише посилання http, https і magnet."
+  },
+  "ext_fb_dismiss": {
+    "message": "Закрити повідомлення",
+    "description": "Icon button aria-label"
+  },
+  "ext_perm_hint": {
+    "message": "Дозвольте доступ до всіх сайтів, щоб зберігався вхід: Додатки й теми → Speed Balancer → Дозволи.",
+    "description": "Firefox only, while the <all_urls> host permission isn't granted (warn-soft note under the status)"
+  }
+}

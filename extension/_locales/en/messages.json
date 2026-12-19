@@ -1,0 +1,230 @@
+{
+  "ext_name": {
+    "message": "Speed Balancer",
+    "description": "Extension name (manifest name, ≤ 45)"
+  },
+  "ext_description": {
+    "message": "Sends browser downloads to Speed Balancer, which downloads over several internet channels at once.",
+    "description": "Manifest description, ≤ 132 characters"
+  },
+  "ext_action_connected": {
+    "message": "Speed Balancer — connected",
+    "description": "Toolbar button tooltip (chrome.action.setTitle)"
+  },
+  "ext_action_notRunning": {
+    "message": "Speed Balancer — app closed, starts by itself",
+    "description": "Toolbar tooltip: host found, app not running"
+  },
+  "ext_action_notInstalled": {
+    "message": "Speed Balancer — app not found",
+    "description": "Toolbar tooltip: native host missing"
+  },
+  "ext_action_off": {
+    "message": "Speed Balancer — catching is off",
+    "description": "Toolbar tooltip: switch off"
+  },
+  "ext_action_attention": {
+    "message": "Speed Balancer — the last download didn't go through, open to see why",
+    "description": "Toolbar tooltip while the ! badge shows"
+  },
+  "ext_action_badge": {
+    "message": "!",
+    "description": "Badge text after a fallback or a failed send; cleared when the popup opens"
+  },
+  "ext_menu_link": {
+    "message": "Download with Speed Balancer",
+    "description": "Link context-menu item (FR-046)"
+  },
+  "ext_popup_title": {
+    "message": "Speed Balancer",
+    "description": "Popup heading"
+  },
+  "ext_status_checking": {
+    "message": "Checking…",
+    "description": "Badge while the ping is in flight"
+  },
+  "ext_status_connected": {
+    "message": "Connected",
+    "description": "Badge: pong running"
+  },
+  "ext_status_notRunning": {
+    "message": "Closed",
+    "description": "Badge: pong notRunning (neutral, not an error)"
+  },
+  "ext_status_notInstalled": {
+    "message": "Not found",
+    "description": "Badge: native host missing"
+  },
+  "ext_line_checking": {
+    "message": "Reaching the app on this computer."
+  },
+  "ext_line_connected": {
+    "message": "Speed Balancer is running. You confirm each download there before it starts."
+  },
+  "ext_line_notRunning": {
+    "message": "The app is closed — it starts by itself as soon as the browser begins a download."
+  },
+  "ext_line_notInstalled": {
+    "message": "Without the app, downloads stay in the browser. Install Speed Balancer on this computer, then check again."
+  },
+  "ext_recheck": {
+    "message": "Check again",
+    "description": "Secondary button: sends a new ping"
+  },
+  "ext_catch": {
+    "message": "Catch browser downloads",
+    "description": "Switch label (FR-046), default on"
+  },
+  "ext_catch_on": {
+    "message": "Files of 1 MB or more, or of unknown size, go to Speed Balancer. Smaller ones stay in the browser."
+  },
+  "ext_catch_off": {
+    "message": "Off — the browser downloads everything. Download with Speed Balancer in the link menu still works."
+  },
+  "ext_recent": {
+    "message": "Recent",
+    "description": "List heading, up to 5 items"
+  },
+  "ext_recent_clear": {
+    "message": "Clear",
+    "description": "Ghost button in the list heading"
+  },
+  "ext_recent_empty": {
+    "message": "Nothing sent yet"
+  },
+  "ext_recent_emptyBody": {
+    "message": "Start a download in the browser, or right-click a link → Download with Speed Balancer."
+  },
+  "ext_recent_privacy": {
+    "message": "The list disappears when you close the browser and keeps only the file name and site."
+  },
+  "ext_recent_magnet": {
+    "message": "magnet link",
+    "description": "Site slot for a magnet item"
+  },
+  "ext_item_sending": {
+    "message": "Sending…",
+    "description": "Item status while waiting for the reply (≤ 10 s)"
+  },
+  "ext_item_sent": {
+    "message": "Sent",
+    "description": "Item status: accepted — the app shows the confirm dialog"
+  },
+  "ext_item_inBrowser": {
+    "message": "In browser",
+    "description": "Item status: fallback, the browser downloads it"
+  },
+  "ext_item_notSent": {
+    "message": "Not sent",
+    "description": "Item status: nothing downloads (magnet or unsupported link)"
+  },
+  "ext_item_sent_tip": {
+    "message": "Confirm it in the Speed Balancer window.",
+    "description": "Tooltip on Sent"
+  },
+  "ext_fb_notFound_title": {
+    "message": "Speed Balancer not found — downloaded in the browser",
+    "description": "Verbatim from the contract"
+  },
+  "ext_fb_notFound_body": {
+    "message": "The browser is downloading “$NAME$”. Install the app so the next files go through it.",
+    "description": "name = file name",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_timeout_title": {
+    "message": "Speed Balancer didn't answer in 10 s — downloaded in the browser",
+    "description": "No accepted within NM_REPLY_TIMEOUT_MS"
+  },
+  "ext_fb_timeout_body": {
+    "message": "The browser is downloading “$NAME$”. If the app isn't responding, restart it.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_appUnavailable_title": {
+    "message": "Speed Balancer didn't start — downloaded in the browser",
+    "description": "refused/appUnavailable"
+  },
+  "ext_fb_appUnavailable_body": {
+    "message": "The browser is downloading “$NAME$”. Open Speed Balancer yourself — the next files will go through it.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_rateLimited_title": {
+    "message": "Too many in a minute — downloaded in the browser",
+    "description": "refused/rateLimited"
+  },
+  "ext_fb_rateLimited_body": {
+    "message": "Speed Balancer takes up to 10 downloads a minute. The browser is downloading “$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_queueFull_title": {
+    "message": "20 downloads already waiting — downloaded in the browser",
+    "description": "refused/queueFull"
+  },
+  "ext_fb_queueFull_body": {
+    "message": "Confirm or cancel them in Speed Balancer. The browser is downloading “$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_invalid_title": {
+    "message": "Speed Balancer rejected the link — downloaded in the browser",
+    "description": "refused/invalid"
+  },
+  "ext_fb_invalid_body": {
+    "message": "The link is too long or in an unsupported format. The browser is downloading “$NAME$”.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "ubuntu-24.04.1-desktop-amd64.iso"
+      }
+    }
+  },
+  "ext_fb_magnet_title": {
+    "message": "Magnet link not sent",
+    "description": "Context menu on a magnet link failed; the browser can't take over"
+  },
+  "ext_fb_magnet_body": {
+    "message": "The browser can't download magnet links itself. Start Speed Balancer and try again."
+  },
+  "ext_fb_magnetNotFound_body": {
+    "message": "Speed Balancer isn't installed, and the browser can't download magnet links itself. Install the app.",
+    "description": "Magnet + native host missing"
+  },
+  "ext_fb_unsupported_title": {
+    "message": "This link wasn't sent",
+    "description": "Context menu on a javascript:/blob:/data:/file: link"
+  },
+  "ext_fb_unsupported_body": {
+    "message": "Speed Balancer accepts only http, https and magnet links."
+  },
+  "ext_fb_dismiss": {
+    "message": "Dismiss message",
+    "description": "Icon button aria-label"
+  },
+  "ext_perm_hint": {
+    "message": "Allow access to all sites to keep sign-ins: Add-ons and themes → Speed Balancer → Permissions.",
+    "description": "Firefox only, while the <all_urls> host permission isn't granted (warn-soft note under the status)"
+  }
+}

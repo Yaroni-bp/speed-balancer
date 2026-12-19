@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <title>Speed Balancer — сесія активна</title>
+  <!-- Tray, dark taskbar, session active: channels touch the ember trunk. -->
+  <g fill="none" stroke-width="2" stroke-linecap="round">
+    <path d="M1.5 3 C5 3 5 7 9 7" stroke="#D6BC8E"/>
+    <path d="M1.5 13 C5 13 5 9 9 9" stroke="#8EA8C3"/>
+  </g>
+  <path d="M8.5 6 H12.5 A2 2 0 0 1 12.5 10 H8.5 Z" fill="#E58A52"/>
+</svg>

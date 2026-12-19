@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-torrent-seed-stop"
+description = "Enables the torrent_seed_stop command without any pre-configured scope."
+commands.allow = ["torrent_seed_stop"]
+
+[[permission]]
+identifier = "deny-torrent-seed-stop"
+description = "Denies the torrent_seed_stop command without any pre-configured scope."
+commands.deny = ["torrent_seed_stop"]

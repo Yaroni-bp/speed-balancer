@@ -1,0 +1,2 @@
+# The toolchain image copies nothing from the repo: keep the build context empty (no .env, .git, tests, sources).
+**

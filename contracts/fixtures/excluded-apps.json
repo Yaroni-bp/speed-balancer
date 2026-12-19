@@ -1,0 +1,12 @@
+[
+  {
+    "path": "C:\\Program Files\\Example Launcher\\launcher.exe",
+    "name": "launcher.exe",
+    "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+  },
+  {
+    "path": "C:\\Games\\Example Game\\game.exe",
+    "name": "game.exe",
+    "icon": null
+  }
+]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-channel-set-role"
+description = "Enables the channel_set_role command without any pre-configured scope."
+commands.allow = ["channel_set_role"]
+
+[[permission]]
+identifier = "deny-channel-set-role"
+description = "Denies the channel_set_role command without any pre-configured scope."
+commands.deny = ["channel_set_role"]

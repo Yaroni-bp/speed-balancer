@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# gitleaks on the lines added by this commit only, in a capped, offline container (works in worktrees too).
+set -euo pipefail
+export MSYS_NO_PATHCONV=1
+
+readonly IMAGE="ghcr.io/gitleaks/gitleaks:v8.30.1"
+
+added="$(git diff --cached --no-color --unified=0 --diff-filter=ACMR | grep -E '^\+' | grep -vE '^\+\+\+ ' || true)"
+[ -n "$added" ] || exit 0
+printf '%s\n' "$added" | docker run --rm -i --memory 512m --cpus 1 --network none "$IMAGE" \
+  stdin --no-banner --redact || {
+  echo "pre-commit: gitleaks found a possible secret in the staged changes (see above). Commit blocked." >&2
+  exit 1
+}

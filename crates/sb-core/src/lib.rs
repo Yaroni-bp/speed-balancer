@@ -1,0 +1,31 @@
+//! Pure, synchronous logic and wire types (no tokio, no Windows APIs, no network).
+
+pub mod acl;
+pub mod adaptive;
+pub mod api;
+pub mod autostart;
+pub mod bulk;
+pub mod caps;
+pub mod category;
+pub mod channel;
+pub mod exclusions;
+pub mod flow;
+pub mod handoff;
+pub mod ids;
+pub mod input;
+pub mod ipc;
+pub mod logfile;
+pub mod names;
+pub mod netplan;
+pub mod peers;
+pub mod ranges;
+pub mod redact;
+pub mod reject;
+pub mod resume;
+pub mod schedule;
+pub mod seed;
+pub mod segment;
+pub mod settings;
+pub mod socks;
+pub mod stats;
+pub mod usage;

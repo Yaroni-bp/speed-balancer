@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <title>Speed Balancer — сесію вимкнено</title>
+  <!-- Tray, light taskbar, session off: one neutral grey, gap before the trunk. -->
+  <g fill="none" stroke="#514D48" stroke-width="2" stroke-linecap="round">
+    <path d="M1.5 3 C4.5 3 4.5 7 7 7"/>
+    <path d="M1.5 13 C4.5 13 4.5 9 7 9"/>
+  </g>
+  <path d="M10 6 H12.5 A2 2 0 0 1 12.5 10 H10 Z" fill="#514D48"/>
+</svg>

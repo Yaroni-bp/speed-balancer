@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-download-bulk"
+description = "Enables the download_bulk command without any pre-configured scope."
+commands.allow = ["download_bulk"]
+
+[[permission]]
+identifier = "deny-download-bulk"
+description = "Denies the download_bulk command without any pre-configured scope."
+commands.deny = ["download_bulk"]

@@ -1,0 +1,271 @@
+{
+  "version": "0.3.0",
+  "settings": {
+    "language": "uk",
+    "theme": "dark",
+    "downloadDir": "C:\\Users\\Example\\Downloads",
+    "mode": "appOnly",
+    "balancing": "compatible",
+    "maxActiveDownloads": 3,
+    "keepSeeding": false,
+    "schedule": { "enabled": true, "days": [0, 1, 2, 3, 4, 5, 6], "startMin": 60, "stopMin": 420 },
+    "speedLimit": { "enabled": true, "bytesPerSec": 2000000 },
+    "categories": {
+      "sortByType": true,
+      "items": {
+        "video": {
+          "extensions": ["mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "m4v", "mpg", "mpeg", "3gp", "ts", "m2ts", "vob", "ogv"],
+          "folder": "D:\\Media\\Movies"
+        },
+        "audio": {
+          "extensions": ["mp3", "flac", "wav", "aac", "ogg", "oga", "m4a", "wma", "opus", "aiff", "ape", "mid", "midi"],
+          "folder": null
+        },
+        "images": {
+          "extensions": ["jpg", "jpeg", "png", "gif", "bmp", "webp", "tif", "tiff", "svg", "heic", "heif", "ico", "psd", "raw"],
+          "folder": null
+        },
+        "documents": {
+          "extensions": ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "txt", "csv", "epub", "djvu", "fb2", "md"],
+          "folder": null
+        },
+        "archives": {
+          "extensions": ["zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst", "lz", "lzma", "cab", "iso", "img"],
+          "folder": null
+        },
+        "programs": {
+          "extensions": ["exe", "msi", "msix", "msixbundle", "appx", "appxbundle", "bat", "cmd", "ps1", "apk", "jar", "dmg", "deb", "rpm"],
+          "folder": null
+        },
+        "other": { "extensions": [], "folder": null }
+      }
+    }
+  },
+  "channels": [
+    {
+      "id": "{4d36e972-e325-11ce-bfc1-08002be10318}",
+      "name": "Ethernet",
+      "type": "ethernet",
+      "ipv4": "192.168.1.20",
+      "ipv6": null,
+      "health": "noInternet",
+      "metered": false,
+      "selected": true,
+      "bindFailed": false,
+      "sameRouterAs": [],
+      "colorIndex": 0,
+      "limitBps": null,
+      "role": "main",
+      "cap": null,
+      "capInvalid": false
+    },
+    {
+      "id": "{b2c3d4e5-0000-4000-8000-000000000003}",
+      "name": "Wi-Fi",
+      "type": "wifi",
+      "ipv4": "192.168.0.105",
+      "ipv6": null,
+      "health": "ok",
+      "metered": false,
+      "selected": true,
+      "bindFailed": false,
+      "sameRouterAs": [],
+      "colorIndex": 2,
+      "limitBps": 1000000,
+      "role": "main",
+      "cap": {
+        "capBytes": 200000000,
+        "resetDay": 1,
+        "usedBytes": 203500000,
+        "periodStartAt": 1764540000000,
+        "resetsAt": 1767218400000,
+        "reached": true
+      },
+      "capInvalid": false
+    },
+    {
+      "id": "{a1b2c3d4-0000-4000-8000-000000000002}",
+      "name": "Ethernet 3",
+      "type": "usbPhone",
+      "ipv4": "192.168.42.17",
+      "ipv6": null,
+      "health": "ok",
+      "metered": true,
+      "selected": true,
+      "bindFailed": false,
+      "sameRouterAs": [],
+      "colorIndex": 1,
+      "limitBps": null,
+      "role": "backup",
+      "cap": {
+        "capBytes": 2000000000,
+        "resetDay": 15,
+        "usedBytes": 1834000000,
+        "periodStartAt": 1763157600000,
+        "resetsAt": 1765749600000,
+        "reached": false
+      },
+      "capInvalid": false
+    },
+    {
+      "id": "{c3d4e5f6-0000-4000-8000-000000000004}",
+      "name": "Ethernet 4",
+      "type": "other",
+      "ipv4": "10.0.0.8",
+      "ipv6": null,
+      "health": "ok",
+      "metered": true,
+      "selected": true,
+      "bindFailed": false,
+      "sameRouterAs": [],
+      "colorIndex": 3,
+      "limitBps": null,
+      "role": "main",
+      "cap": null,
+      "capInvalid": true
+    }
+  ],
+  "session": {
+    "mode": "appOnly",
+    "balancing": "compatible",
+    "state": "active",
+    "activeChannelIds": ["{a1b2c3d4-0000-4000-8000-000000000002}"],
+    "vpnActive": false,
+    "error": null,
+    "startedAt": 1764921000000,
+    "usingBackup": true,
+    "noMainChannel": false
+  },
+  "downloads": [
+    {
+      "id": "7f8e2c1a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+      "kind": "http",
+      "name": "ubuntu-24.04-desktop-amd64.iso",
+      "saveDir": "C:\\Users\\Example\\Downloads",
+      "sizeBytes": 6114656256,
+      "doneBytes": 1048576000,
+      "state": "waiting",
+      "channelIds": ["{4d36e972-e325-11ce-bfc1-08002be10318}"],
+      "singleChannelReason": null,
+      "notice": null,
+      "error": null,
+      "torrent": null,
+      "addedAt": 1764921600000,
+      "completedAt": null,
+      "waitReason": "schedule",
+      "startNow": false,
+      "fromBrowser": true,
+      "category": "archives"
+    },
+    {
+      "id": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
+      "kind": "http",
+      "name": "lecture-recording-2026-11.mp4",
+      "saveDir": "D:\\Media\\Movies",
+      "sizeBytes": 2457862144,
+      "doneBytes": 201326592,
+      "state": "waiting",
+      "channelIds": ["{b2c3d4e5-0000-4000-8000-000000000003}"],
+      "singleChannelReason": null,
+      "notice": null,
+      "error": null,
+      "torrent": null,
+      "addedAt": 1764921100000,
+      "completedAt": null,
+      "waitReason": "dataCap",
+      "startNow": true,
+      "fromBrowser": false,
+      "category": "video"
+    },
+    {
+      "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "kind": "torrent",
+      "name": "debian-13.2.0-amd64-netinst.iso",
+      "saveDir": "C:\\Users\\Example\\Downloads",
+      "sizeBytes": 754974720,
+      "doneBytes": 754974720,
+      "state": "seeding",
+      "channelIds": [],
+      "singleChannelReason": null,
+      "notice": null,
+      "error": null,
+      "torrent": {
+        "infoHash": "0123456789abcdef0123456789abcdef01234567",
+        "peers": 3,
+        "seeds": 0,
+        "lookingForPeers": false,
+        "uploadedBytes": 125829120,
+        "seedWanted": true,
+        "seedPause": null
+      },
+      "addedAt": 1764921000000,
+      "completedAt": 1764921500000,
+      "waitReason": null,
+      "startNow": false,
+      "fromBrowser": false,
+      "category": "archives"
+    },
+    {
+      "id": "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
+      "kind": "torrent",
+      "name": "archlinux-2026.12.01-x86_64.iso",
+      "saveDir": "C:\\Users\\Example\\Downloads",
+      "sizeBytes": 1288490188,
+      "doneBytes": 1288490188,
+      "state": "checking",
+      "channelIds": [],
+      "singleChannelReason": null,
+      "notice": null,
+      "error": null,
+      "torrent": {
+        "infoHash": "89abcdef0123456789abcdef0123456789abcdef",
+        "peers": 0,
+        "seeds": 0,
+        "lookingForPeers": false,
+        "uploadedBytes": 0,
+        "seedWanted": true,
+        "seedPause": null
+      },
+      "addedAt": 1764920000000,
+      "completedAt": 1764920900000,
+      "waitReason": null,
+      "startNow": false,
+      "fromBrowser": false,
+      "category": "archives"
+    }
+  ],
+  "notices": [{ "code": "networkRestoredAfterCrash" }],
+  "incoming": [],
+  "scheduleStatus": { "open": false, "nextStartAt": 1764982800000, "nextStopAt": null },
+  "autostart": { "enabled": true, "approval": "approved" },
+  "browser": {
+    "lastContactAt": 1764921590000,
+    "connected": true,
+    "extensionDirs": {
+      "chromium": "C:\\Program Files\\Speed Balancer\\extension\\chromium",
+      "firefox": "C:\\Program Files\\Speed Balancer\\extension\\firefox"
+    }
+  },
+  "handoffs": [
+    {
+      "id": "3f2a1b0c-9d8e-4f7a-8b6c-5d4e3f2a1b0c",
+      "kind": "url",
+      "url": "https://downloads.example.org/files/big-archive.zip",
+      "fileName": "big-archive.zip",
+      "sizeBytes": 2147483648,
+      "receivedAt": 1764921595000,
+      "sourceBrowser": "chrome",
+      "siteHost": "downloads.example.org"
+    },
+    {
+      "id": "8c7b6a59-4e3d-4c2b-9a1f-0e9d8c7b6a59",
+      "kind": "url",
+      "url": "https://media.example.net/talks/keynote-2026.mp4",
+      "fileName": "keynote-2026.mp4",
+      "sizeBytes": null,
+      "receivedAt": 1764921598000,
+      "sourceBrowser": "firefox",
+      "siteHost": "media.example.net"
+    }
+  ]
+}

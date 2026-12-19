@@ -1,0 +1,4 @@
+# Static CRT: app and helper must start on a clean Windows without the VC++ redistributable.
+[target.x86_64-pc-windows-msvc]
+# /ignore:4099: prebuilt MSVC libs ship without PDBs; rustc's linker_messages lint is warn, so -D warnings would fail on it.
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/ignore:4099"]

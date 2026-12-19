@@ -1,0 +1,8 @@
+{
+  "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "source": { "kind": "torrent", "infoHash": "0123456789abcdef0123456789abcdef01234567" },
+  "files": [
+    { "index": 0, "path": "debian-13.2.0-amd64-netinst.iso", "sizeBytes": 754974720, "selected": true },
+    { "index": 1, "path": "SHA256SUMS", "sizeBytes": 512, "selected": false }
+  ]
+}

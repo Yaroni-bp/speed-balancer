@@ -1,0 +1,17 @@
+/examples/
+target/
+dist/
+node_modules/
+.pnpm-store/
+out/
+src-tauri/binaries/
+src-tauri/gen/
+third_party/wintun/
+docker/hello-tauri/src-tauri/gen/
+.env
+.env.*
+!.env.example
+.claude/worktrees/
+extension/dist/
+src-tauri/resources/extension/
+src-tauri/resources/nmhost/

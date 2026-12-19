@@ -1,0 +1,49 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "src/**",
+      "extension/**",
+      "vite.config.ts",
+      "biome.json",
+      "tsconfig.json",
+      "package.json",
+      "components.json"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
+  "javascript": { "formatter": { "quoteStyle": "double", "semicolons": "always" } },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } }
+      },
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@tauri-apps/api": "Tauri calls live only in src/shared/ipc/ (use invoke/listen from @/shared/ipc).",
+              "@tauri-apps/api/core": "Tauri calls live only in src/shared/ipc/ (use invoke/listen from @/shared/ipc).",
+              "@tauri-apps/api/event": "Tauri calls live only in src/shared/ipc/ (use invoke/listen from @/shared/ipc).",
+              "@tauri-apps/api/window": "Tauri calls live only in src/shared/ipc/ (use windowControls from @/shared/ipc).",
+              "@tauri-apps/api/webviewWindow": "Tauri calls live only in src/shared/ipc/.",
+              "@tauri-apps/api/webview": "Tauri calls live only in src/shared/ipc/."
+            }
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/shared/ipc/**"],
+      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
+    }
+  ]
+}

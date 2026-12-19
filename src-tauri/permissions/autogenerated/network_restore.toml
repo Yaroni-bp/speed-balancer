@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-network-restore"
+description = "Enables the network_restore command without any pre-configured scope."
+commands.allow = ["network_restore"]
+
+[[permission]]
+identifier = "deny-network-restore"
+description = "Denies the network_restore command without any pre-configured scope."
+commands.deny = ["network_restore"]

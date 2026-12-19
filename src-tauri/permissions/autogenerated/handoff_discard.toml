@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-handoff-discard"
+description = "Enables the handoff_discard command without any pre-configured scope."
+commands.allow = ["handoff_discard"]
+
+[[permission]]
+identifier = "deny-handoff-discard"
+description = "Denies the handoff_discard command without any pre-configured scope."
+commands.deny = ["handoff_discard"]

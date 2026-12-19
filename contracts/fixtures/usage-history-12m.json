@@ -1,0 +1,29 @@
+{
+  "range": "12m",
+  "channels": [
+    { "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "name": "Ethernet", "connected": true, "colorIndex": 0 },
+    { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "name": "Wi-Fi", "connected": true, "colorIndex": 2 },
+    { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "name": "Ethernet 3", "connected": true, "colorIndex": 1 },
+    { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "name": "USB Modem", "connected": false, "colorIndex": 4 }
+  ],
+  "buckets": [
+    { "start": "2026-01", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 2147483648, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-02", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 1073741824, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-03", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 3221225472, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 1073741824, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-04", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 0, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-05", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 2147483648, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-06", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 4294967296, "upBytes": 104857600 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 2147483648, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-07", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 1073741824, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 1073741824, "upBytes": 10485760 }] },
+    { "start": "2026-08", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 2147483648, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 524288000, "upBytes": 5242880 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 2147483648, "upBytes": 20971520 }] },
+    { "start": "2026-09", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 3221225472, "upBytes": 52428800 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 0, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] },
+    { "start": "2026-10", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 2147483648, "upBytes": 0 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 536870912, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 0, "upBytes": 0 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 314572800, "upBytes": 3145728 }] },
+    { "start": "2026-11", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 4114612224, "upBytes": 40894464 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 2134900736, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 209715200, "upBytes": 2097152 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 1048576000, "upBytes": 10485760 }] },
+    { "start": "2026-12", "values": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 3758096384, "upBytes": 36700160 }, { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 1992294400, "upBytes": 0 }, { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 314572800, "upBytes": 3670016 }, { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 0, "upBytes": 0 }] }
+  ],
+  "totals": [
+    { "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "downBytes": 29347545088, "upBytes": 234881024 },
+    { "id": "{b2c3d4e5-0000-4000-8000-000000000003}", "downBytes": 7885291520, "upBytes": 0 },
+    { "id": "{a1b2c3d4-0000-4000-8000-000000000002}", "downBytes": 1048576000, "upBytes": 11010048 },
+    { "id": "{d4e5f6a7-0000-4000-8000-000000000005}", "downBytes": 4584374272, "upBytes": 45088768 }
+  ]
+}

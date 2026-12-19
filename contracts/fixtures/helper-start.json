@@ -1,0 +1,34 @@
+{
+  "type": "start",
+  "id": 2,
+  "balancing": "compatible",
+  "channels": [
+    {
+      "luid": 1689399632855040,
+      "ifIndex": 12,
+      "weight": 1000,
+      "healthy": true,
+      "isDefault": true,
+      "limitBps": null,
+      "closeFlows": false
+    },
+    {
+      "luid": 1689399632920576,
+      "ifIndex": 19,
+      "weight": 1000,
+      "healthy": true,
+      "isDefault": false,
+      "limitBps": 1000000,
+      "closeFlows": false
+    },
+    {
+      "luid": 1689399632986112,
+      "ifIndex": 23,
+      "weight": 1000,
+      "healthy": false,
+      "isDefault": false,
+      "limitBps": null,
+      "closeFlows": true
+    }
+  ]
+}

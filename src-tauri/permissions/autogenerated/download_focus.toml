@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-download-focus"
+description = "Enables the download_focus command without any pre-configured scope."
+commands.allow = ["download_focus"]
+
+[[permission]]
+identifier = "deny-download-focus"
+description = "Denies the download_focus command without any pre-configured scope."
+commands.deny = ["download_focus"]

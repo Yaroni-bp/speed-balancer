@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-exclusion-remove"
+description = "Enables the exclusion_remove command without any pre-configured scope."
+commands.allow = ["exclusion_remove"]
+
+[[permission]]
+identifier = "deny-exclusion-remove"
+description = "Denies the exclusion_remove command without any pre-configured scope."
+commands.deny = ["exclusion_remove"]

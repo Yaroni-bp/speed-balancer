@@ -1,0 +1,216 @@
+/* Speed Balancer design tokens — direction "Тихий пульт · жар" (DESIGN.md). Owner: ui-designer.
+   Import once in the app's main CSS after `@import "tailwindcss";`. Changes after approval → CHANGE_REQUEST.
+   Theme: <html data-theme="dark|light">; no attribute = follow Windows (prefers-color-scheme). App default = dark. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- DARK (primary) ---------- */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  /* surfaces: canvas < surface < raised < overlay; separated by hairlines, not shadows */
+  --sb-chrome: #0C0D0E;          /* title bar */
+  --sb-sidebar: #0F1011;
+  --sb-canvas: #121314;
+  --sb-surface: #181A1B;         /* panels */
+  --sb-raised: #1F2123;          /* icons tiles, secondary buttons, segmented thumb track */
+  --sb-overlay: #232628;         /* popover, menu, dialog, drawer */
+  --sb-input: #101112;
+  --sb-seg-track: #101112;      /* segmented control track (= input in dark) */
+  --sb-line: rgb(255 255 255 / 0.07);
+  --sb-line-strong: rgb(255 255 255 / 0.14);
+  --sb-hover: rgb(255 255 255 / 0.05);
+  --sb-hover-strong: rgb(255 255 255 / 0.09);
+  --sb-row-hover: rgb(255 255 255 / 0.025);
+  --sb-track: rgb(255 255 255 / 0.07);
+  --sb-scrim: rgb(6 7 8 / 0.6);
+  /* text */
+  --sb-text: #ECEAE7;
+  --sb-text-2: #ADAAA5;
+  --sb-text-3: #8F8A85;           /* ≥ 4.7:1 on every dark surface */
+  /* ember accent: primary action + session-active state only */
+  --sb-accent: #E58A52;
+  --sb-accent-hover: #EC9C69;
+  --sb-accent-active: #D97B42;
+  --sb-accent-ink: #1F0E04;       /* text on accent fill, 7.2:1 */
+  --sb-accent-text: #F0A274;      /* accent as text on surfaces, 8.4:1 */
+  --sb-accent-soft: rgb(229 138 82 / 0.13);
+  --sb-accent-line: rgb(229 138 82 / 0.42);
+  --sb-focus: #F2B48A;
+  --sb-selection: rgb(229 138 82 / 0.28);
+  /* status — always icon + text */
+  --sb-ok: #7FC79A;   --sb-ok-text: #95D3AC;   --sb-ok-soft: rgb(127 199 154 / 0.12);
+  --sb-warn: #E8CF4F; --sb-warn-text: #EBD35E; --sb-warn-soft: rgb(232 207 79 / 0.12);
+  --sb-err: #F06C66;  --sb-err-text: #F59490;  --sb-err-soft: rgb(240 108 102 / 0.13);
+  --sb-info: #8EB0D6; --sb-info-text: #A9C3E2; --sb-info-soft: rgb(142 176 214 / 0.13);
+  --sb-neutral-soft: rgb(255 255 255 / 0.06);
+  /* "В розробці" */
+  --sb-soon-text: #ADAAA5;
+  --sb-soon-line: rgb(255 255 255 / 0.24);
+  /* channel data colours, assigned in stable order per adapter; warm → neutral */
+  --sb-ch-1: #D6BC8E;  /* пісок */
+  --sb-ch-2: #8EA8C3;  /* сталь */
+  --sb-ch-3: #9DB487;  /* шавлія */
+  --sb-ch-4: #C9968A;  /* глина */
+  --sb-ch-5: #AE9CC0;  /* попіл-бузок */
+  --sb-ch-6: #C57E58;  /* мідь */
+  --sb-ch-7: #7FB5AE;  /* бірюза (CR POLISH-1b: contract colorIndex 0..7 = 8 slots) */
+  --sb-ch-8: #C495AE;  /* верес */
+  --sb-ch-off: #34373A;
+  --sb-ch-ink: #121314; /* icon on a channel tile */
+  /* tooltip (inverted) */
+  --sb-tip-bg: #ECEAE7;
+  --sb-tip-text: #121314;
+  /* kbd (CR POLISH-1b): neutral key cap; on a primary button it uses accent-active + accent-ink instead */
+  --sb-kbd-bg: rgb(255 255 255 / 0.08);
+  --sb-kbd-tip-bg: rgb(18 19 20 / 0.10);
+  /* elevation: only overlays get a shadow */
+  --sb-shadow-pop: 0 8px 24px rgb(0 0 0 / 0.45);
+  --sb-shadow-modal: 0 16px 48px rgb(0 0 0 / 0.55);
+  --sb-seg-thumb: #2A2D30;
+  --sb-seg-shadow: 0 1px 2px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+/* ---------- LIGHT ---------- */
+[data-theme="light"] {
+  color-scheme: light;
+  --sb-chrome: #ECEBE8; --sb-sidebar: #EFEEEB; --sb-canvas: #F5F4F2; --sb-surface: #FFFFFF; --sb-raised: #F3F2EF; --sb-overlay: #FFFFFF; --sb-input: #FFFFFF;
+  --sb-seg-track: #F3F2EF; /* = raised: the white thumb must stand out (CR T002→T003) */
+  --sb-line: rgb(23 21 19 / 0.08); --sb-line-strong: rgb(23 21 19 / 0.17);
+  --sb-hover: rgb(23 21 19 / 0.05); --sb-hover-strong: rgb(23 21 19 / 0.08); --sb-row-hover: rgb(23 21 19 / 0.025);
+  --sb-track: rgb(23 21 19 / 0.08); --sb-scrim: rgb(23 21 19 / 0.35);
+  --sb-text: #171513; --sb-text-2: #514D48; --sb-text-3: #67625C;
+  --sb-accent: #B9561F; --sb-accent-hover: #A54B1A; --sb-accent-active: #923F14; --sb-accent-ink: #FFFFFF;
+  --sb-accent-text: #A34A17; --sb-accent-soft: rgb(185 86 31 / 0.09); --sb-accent-line: rgb(185 86 31 / 0.4);
+  --sb-focus: #B9561F; --sb-selection: rgb(185 86 31 / 0.18);
+  --sb-ok: #1E7F4C;   --sb-ok-text: #17663D;   --sb-ok-soft: rgb(30 127 76 / 0.1);
+  --sb-warn: #C9A400; --sb-warn-text: #6E5500; --sb-warn-soft: rgb(214 175 0 / 0.16);
+  --sb-err: #C63A32;  --sb-err-text: #AD2F28;  --sb-err-soft: rgb(198 58 50 / 0.1);
+  --sb-info: #2F64A3; --sb-info-text: #2F64A3; --sb-info-soft: rgb(47 100 163 / 0.1);
+  --sb-neutral-soft: rgb(23 21 19 / 0.06);
+  --sb-soon-text: #514D48; --sb-soon-line: rgb(23 21 19 / 0.3);
+  --sb-ch-1: #8C6C35; --sb-ch-2: #4D6E93; --sb-ch-3: #56743F; --sb-ch-4: #A0574A; --sb-ch-5: #77629A; --sb-ch-6: #9A5530; --sb-ch-7: #2F6F68; --sb-ch-8: #8F4B6E;
+  --sb-ch-off: #DCDAD6; --sb-ch-ink: #FFFFFF;
+  --sb-tip-bg: #171513; --sb-tip-text: #F5F4F2; --sb-kbd-bg: rgb(23 21 19 / 0.06); --sb-kbd-tip-bg: rgb(255 255 255 / 0.14);
+  --sb-shadow-pop: 0 8px 24px rgb(23 21 19 / 0.14); --sb-shadow-modal: 0 16px 48px rgb(23 21 19 / 0.18);
+  --sb-seg-thumb: #FFFFFF; --sb-seg-shadow: 0 1px 2px rgb(23 21 19 / 0.14);
+}
+/* "system" theme setting: no data-theme attribute → follow Windows */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --sb-chrome: #ECEBE8; --sb-sidebar: #EFEEEB; --sb-canvas: #F5F4F2; --sb-surface: #FFFFFF; --sb-raised: #F3F2EF; --sb-overlay: #FFFFFF; --sb-input: #FFFFFF;
+  --sb-seg-track: #F3F2EF; /* = raised: the white thumb must stand out (CR T002→T003) */
+    --sb-line: rgb(23 21 19 / 0.08); --sb-line-strong: rgb(23 21 19 / 0.17);
+    --sb-hover: rgb(23 21 19 / 0.05); --sb-hover-strong: rgb(23 21 19 / 0.08); --sb-row-hover: rgb(23 21 19 / 0.025);
+    --sb-track: rgb(23 21 19 / 0.08); --sb-scrim: rgb(23 21 19 / 0.35);
+    --sb-text: #171513; --sb-text-2: #514D48; --sb-text-3: #67625C;
+    --sb-accent: #B9561F; --sb-accent-hover: #A54B1A; --sb-accent-active: #923F14; --sb-accent-ink: #FFFFFF;
+    --sb-accent-text: #A34A17; --sb-accent-soft: rgb(185 86 31 / 0.09); --sb-accent-line: rgb(185 86 31 / 0.4);
+    --sb-focus: #B9561F; --sb-selection: rgb(185 86 31 / 0.18);
+    --sb-ok: #1E7F4C;   --sb-ok-text: #17663D;   --sb-ok-soft: rgb(30 127 76 / 0.1);
+    --sb-warn: #C9A400; --sb-warn-text: #6E5500; --sb-warn-soft: rgb(214 175 0 / 0.16);
+    --sb-err: #C63A32;  --sb-err-text: #AD2F28;  --sb-err-soft: rgb(198 58 50 / 0.1);
+    --sb-info: #2F64A3; --sb-info-text: #2F64A3; --sb-info-soft: rgb(47 100 163 / 0.1);
+    --sb-neutral-soft: rgb(23 21 19 / 0.06);
+    --sb-soon-text: #514D48; --sb-soon-line: rgb(23 21 19 / 0.3);
+    --sb-ch-1: #8C6C35; --sb-ch-2: #4D6E93; --sb-ch-3: #56743F; --sb-ch-4: #A0574A; --sb-ch-5: #77629A; --sb-ch-6: #9A5530; --sb-ch-7: #2F6F68; --sb-ch-8: #8F4B6E;
+    --sb-ch-off: #DCDAD6; --sb-ch-ink: #FFFFFF;
+    --sb-tip-bg: #171513; --sb-tip-text: #F5F4F2; --sb-kbd-bg: rgb(23 21 19 / 0.06); --sb-kbd-tip-bg: rgb(255 255 255 / 0.14);
+    --sb-shadow-pop: 0 8px 24px rgb(23 21 19 / 0.14); --sb-shadow-modal: 0 16px 48px rgb(23 21 19 / 0.18);
+    --sb-seg-thumb: #FFFFFF; --sb-seg-shadow: 0 1px 2px rgb(23 21 19 / 0.14);
+  }
+}
+
+/* ---------- theme-independent ---------- */
+:root {
+  --sb-r-xs: 4px;   /* kbd, tags inside rows */
+  --sb-r-sm: 6px;   /* buttons, inputs, nav items, badges */
+  --sb-r-md: 8px;   /* segmented track, popover, banner, tiles */
+  --sb-r-lg: 10px;  /* panels, cards, drawer edge */
+  --sb-r-xl: 12px;  /* modal */
+  --sb-titlebar-h: 36px;
+  --sb-sidebar-w: 216px;
+  --sb-rail-w: 64px;
+  --sb-drawer-w: 420px;
+  --sb-modal-w: 520px;
+  --sb-row-h: 52px;          /* channel + download rows */
+  --sb-row-h-compact: 40px;  /* settings rows, menus */
+  --sb-control-h: 34px;
+  --sb-control-h-sm: 28px;
+  --sb-control-h-lg: 42px;
+  --sb-dur-instant: 100ms;   /* press, toggle */
+  --sb-dur-fast: 150ms;      /* hover, focus, colour */
+  --sb-dur-base: 200ms;      /* segmented thumb, expand */
+  --sb-dur-overlay: 250ms;   /* popover, drawer, dialog enter (exit = 160ms) */
+  --sb-dur-exit: 160ms;
+  --sb-dur-value: 300ms;     /* live number tick, bar width */
+  --sb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --sb-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Windows caption close-button hover: a platform colour, same in both themes (CR POLISH-1b) */
+  --sb-close-hover: #C42B1C;
+  --sb-close-hover-text: #FFFFFF;
+  --sb-z-sticky: 10; --sb-z-dropdown: 20; --sb-z-drawer: 30; --sb-z-modal: 40; --sb-z-toast: 50; --sb-z-tooltip: 60;
+}
+
+/* ---------- Tailwind 4 mapping (utilities: bg-surface, text-text-2, border-line, rounded-md, …) ---------- */
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --text-2xs: 11px;  --text-2xs--line-height: 16px;
+  --text-xs: 12px;   --text-xs--line-height: 16px;
+  --text-sm: 12.5px; --text-sm--line-height: 18px;
+  --text-base: 14px; --text-base--line-height: 20px;
+  --text-md: 15px;   --text-md--line-height: 22px;
+  --text-lg: 18px;   --text-lg--line-height: 24px;
+  --text-xl: 22px;   --text-xl--line-height: 28px;
+  --text-display: 44px; --text-display--line-height: 44px; --text-display--letter-spacing: -0.02em;
+  --font-weight-normal: 400; --font-weight-medium: 550; --font-weight-semibold: 650;
+
+  --color-chrome: var(--sb-chrome);   --color-sidebar: var(--sb-sidebar);
+  --color-canvas: var(--sb-canvas);   --color-surface: var(--sb-surface);
+  --color-raised: var(--sb-raised);   --color-overlay: var(--sb-overlay);   --color-input: var(--sb-input);
+  --color-seg-track: var(--sb-seg-track);
+  --color-line: var(--sb-line);       --color-line-strong: var(--sb-line-strong);
+  --color-hover: var(--sb-hover);     --color-hover-strong: var(--sb-hover-strong); --color-row-hover: var(--sb-row-hover);
+  --color-track: var(--sb-track);     --color-scrim: var(--sb-scrim);
+  --color-text: var(--sb-text);       --color-text-2: var(--sb-text-2);     --color-text-3: var(--sb-text-3);
+  --color-accent: var(--sb-accent);   --color-accent-hover: var(--sb-accent-hover); --color-accent-active: var(--sb-accent-active);
+  --color-accent-ink: var(--sb-accent-ink); --color-accent-text: var(--sb-accent-text);
+  --color-accent-soft: var(--sb-accent-soft); --color-accent-line: var(--sb-accent-line);
+  --color-focus: var(--sb-focus);
+  --color-ok: var(--sb-ok);     --color-ok-text: var(--sb-ok-text);     --color-ok-soft: var(--sb-ok-soft);
+  --color-warn: var(--sb-warn); --color-warn-text: var(--sb-warn-text); --color-warn-soft: var(--sb-warn-soft);
+  --color-err: var(--sb-err);   --color-err-text: var(--sb-err-text);   --color-err-soft: var(--sb-err-soft);
+  --color-info: var(--sb-info); --color-info-text: var(--sb-info-text); --color-info-soft: var(--sb-info-soft);
+  --color-neutral-soft: var(--sb-neutral-soft);
+  --color-soon-text: var(--sb-soon-text); --color-soon-line: var(--sb-soon-line);
+  --color-ch-1: var(--sb-ch-1); --color-ch-2: var(--sb-ch-2); --color-ch-3: var(--sb-ch-3);
+  --color-ch-4: var(--sb-ch-4); --color-ch-5: var(--sb-ch-5); --color-ch-6: var(--sb-ch-6);
+  --color-ch-7: var(--sb-ch-7); --color-ch-8: var(--sb-ch-8);
+  --color-ch-off: var(--sb-ch-off); --color-ch-ink: var(--sb-ch-ink);
+  --color-tip: var(--sb-tip-bg); --color-tip-text: var(--sb-tip-text);
+  --color-kbd: var(--sb-kbd-bg); --color-kbd-tip: var(--sb-kbd-tip-bg);
+  --color-close-hover: var(--sb-close-hover); --color-close-hover-text: var(--sb-close-hover-text);
+
+  /* shadcn/ui aliases so copied components pick up the system (shadcn "accent" = subtle hover, NOT ember) */
+  --color-background: var(--sb-canvas);  --color-foreground: var(--sb-text);
+  --color-card: var(--sb-surface);       --color-card-foreground: var(--sb-text);
+  --color-popover: var(--sb-overlay);    --color-popover-foreground: var(--sb-text);
+  --color-primary: var(--sb-accent);     --color-primary-foreground: var(--sb-accent-ink);
+  --color-secondary: var(--sb-raised);   --color-secondary-foreground: var(--sb-text);
+  --color-muted: var(--sb-raised);       --color-muted-foreground: var(--sb-text-2);
+  --color-destructive: var(--sb-err);    --color-destructive-foreground: var(--sb-accent-ink);
+  --color-border: var(--sb-line);        --color-ring: var(--sb-focus);
+
+  --radius-xs: var(--sb-r-xs); --radius-sm: var(--sb-r-sm); --radius-md: var(--sb-r-md);
+  --radius-lg: var(--sb-r-lg); --radius-xl: var(--sb-r-xl);
+  --shadow-pop: var(--sb-shadow-pop); --shadow-modal: var(--sb-shadow-modal);
+  --ease-out: var(--sb-ease-out); --ease-in-out: var(--sb-ease-in-out);
+}
+
+/* ---------- browser surfaces nobody draws ---------- */
+html { background: var(--sb-canvas); color: var(--sb-text); font-family: "Inter Variable", "Inter", "Segoe UI", system-ui, sans-serif; font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--sb-selection); }
+:focus-visible { outline: 2px solid var(--sb-focus); outline-offset: 2px; }
+* { scrollbar-color: var(--sb-line-strong) transparent; scrollbar-width: thin; }
+input, textarea { caret-color: var(--sb-accent); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }

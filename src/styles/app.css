@@ -1,0 +1,55 @@
+/* Scan only src/ for classes (design/ boards would otherwise add unused utilities). */
+@import "tailwindcss" source("..");
+@import "./fonts.css";
+@import "../../design/tokens.css";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--sb-canvas);
+    color: var(--sb-text);
+    font-size: 14px;
+    line-height: 20px;
+    overflow: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skeleton blocks: raised colour, no shimmer (idle CPU budget). */
+@utility skeleton {
+  background: var(--sb-raised);
+  border-radius: var(--sb-r-xs);
+}
+
+@keyframes sb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility spin {
+  animation: sb-spin 0.9s linear infinite;
+}

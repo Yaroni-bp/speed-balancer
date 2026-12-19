@@ -1,0 +1,14 @@
+{
+  "token": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "name": "open-movie-collection",
+  "infoHash": "fedcba9876543210fedcba9876543210fedcba98",
+  "sizeBytes": 3221226496,
+  "files": [
+    { "index": 0, "path": "readme.txt", "sizeBytes": 2048 },
+    { "index": 1, "path": "sintel-1080p.mkv", "sizeBytes": 2147483648 },
+    { "index": 2, "path": "extras/tears-of-steel-720p.mkv", "sizeBytes": 1073740800 }
+  ],
+  "category": "video",
+  "suggestedDir": "C:\\Users\\Example\\Downloads",
+  "dirFallback": true
+}

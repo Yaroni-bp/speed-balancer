@@ -1,0 +1,7 @@
+{
+  "done": 2,
+  "failed": [
+    { "id": "7f8e2c1a-3b4d-4e5f-8a9b-0c1d2e3f4a5b", "error": { "code": "disk_full" } }
+  ],
+  "skipped": 1
+}
