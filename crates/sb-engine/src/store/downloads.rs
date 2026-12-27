@@ -1,15 +1,17 @@
+use std::collections::BTreeMap;
 use std::fmt;
 use std::fs;
 use std::path::Path;
 
 use sb_core::api::{
     AppError, Categories, CategoryId, ChannelId, DownloadId, DownloadKind, DownloadNotice,
-    DownloadState, SingleChannelReason, WaitReason,
+    DownloadState, MirrorSkipReason, MirrorStatus, SingleChannelReason, WaitReason,
 };
 use sb_core::category::classify;
 use sb_core::resume::Validators;
 use sb_core::seed::Stamp;
 use serde::{Deserialize, Serialize};
+use url::Url;
 
 use super::{STORE_VERSION, StoreFile};
 use crate::ids::is_uuid;
@@ -106,6 +108,41 @@ pub struct DownloadRecord {
     /// v4: `None` = a record older than v4 (kept distinct from `other`, ARCHITECTURE §16.6).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<CategoryId>,
+    /// FR-077: kept while the switch is off; older records have none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub mirrors: Vec<MirrorRecord>,
+}
+
+/// An extra link to the same file. No `Debug`: the URL is local only, like the main one.
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MirrorRecord {
+    pub url: String,
+    /// Its own, from the first accepted probe.
+    #[serde(default)]
+    pub validators: ValidatorsRecord,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skip: Option<MirrorSkipReason>,
+}
+
+impl MirrorRecord {
+    fn status(&self) -> MirrorStatus {
+        let url = Url::parse(&self.url).ok();
+        let host = url.as_ref().and_then(Url::host_str).unwrap_or_default();
+        MirrorStatus {
+            host: host.to_owned(),
+            skip: self.skip,
+        }
+    }
+
+    /// `changed` stays for good: the mirror may hold another version of the file. True when it is new.
+    fn note(&mut self, skip: Option<MirrorSkipReason>) -> bool {
+        if self.skip == Some(MirrorSkipReason::Changed) || self.skip == skip {
+            return false;
+        }
+        self.skip = skip;
+        true
+    }
 }
 
 /// Leaves out the URLs (they may carry tokens).
@@ -131,6 +168,42 @@ impl DownloadRecord {
         if self.category.is_none() {
             self.category = Some(classify(&self.file_name, lists));
         }
+    }
+
+    /// Links checked by `sb_core::input::check_mirrors`.
+    pub(crate) fn set_mirrors(&mut self, urls: &[Url]) {
+        let records = urls.iter().map(|url| MirrorRecord {
+            url: url.to_string(),
+            validators: ValidatorsRecord::default(),
+            skip: None,
+        });
+        self.mirrors = records.collect();
+    }
+
+    /// `DownloadSummary.mirrors`: hosts only.
+    pub(crate) fn mirror_statuses(&self) -> Vec<MirrorStatus> {
+        self.mirrors.iter().map(MirrorRecord::status).collect()
+    }
+
+    /// A run starts: every note except `changed` gives way to `skip`, the same for all.
+    pub(crate) fn reset_mirrors(&mut self, skip: Option<MirrorSkipReason>) {
+        for mirror in &mut self.mirrors {
+            mirror.note(skip);
+        }
+    }
+
+    /// Notes by mirror index; true when one of them is new.
+    pub(crate) fn note_mirrors(
+        &mut self,
+        notes: &BTreeMap<usize, Option<MirrorSkipReason>>,
+    ) -> bool {
+        let mut changed = false;
+        for (index, skip) in notes {
+            if let Some(mirror) = self.mirrors.get_mut(*index) {
+                changed |= mirror.note(*skip);
+            }
+        }
+        changed
     }
 }
 

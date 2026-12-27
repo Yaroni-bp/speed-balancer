@@ -20,8 +20,10 @@ import { ICON } from "@/shared/ui/icon";
 import { SpeedValue } from "@/shared/ui/speed-value";
 import { DrawerActions, DrawerHead } from "./DrawerHead";
 import { FilesSection } from "./FilesSection";
-import { channelRows, progressLine } from "./model";
-import { ChannelsSection, GeneralSection, PeersSection, SegmentsSection } from "./sections";
+import { MirrorsSection } from "./MirrorsSection";
+import { progressLine } from "./model";
+import { SegmentsSection } from "./SegmentsSection";
+import { ChannelsSection, GeneralSection, PeersSection } from "./sections";
 import { closeDetails, type DetailsTarget, useDetailsStore } from "./store";
 import { useDownloadDetails, useFocusSubscription, useItemFocus } from "./use-details";
 
@@ -117,20 +119,33 @@ function Skeleton() {
 
 type BodyProps = LiveProps & { actions: DownloadActions };
 
-function ReadyBody({ d, live, actions, details }: BodyProps & { details: DownloadDetails }) {
+interface ReadyProps extends BodyProps {
+  details: DownloadDetails;
+  /** `details` were fetched for an earlier download state. */
+  stale: boolean;
+}
+
+function ReadyBody({ d, live, actions, details, stale }: ReadyProps) {
   const channels = useChannelInfo();
   const focus = useItemFocus(d.id);
-  const hasChannels = channelRows(d, live, channels).length > 0;
   return (
     <div className={BODY}>
       <ProgressBlock d={d} live={live} channels={channels} />
       <GeneralSection d={d} details={details} actions={actions} />
       <ChannelsSection d={d} live={live} channels={channels} />
       {d.kind === "http" ? (
-        <SegmentsSection d={d} focus={focus} channels={channels} hasChannels={hasChannels} />
+        <SegmentsSection
+          d={d}
+          live={live}
+          segments={focus?.segments ?? null}
+          savedRanges={details.doneRanges}
+          savedStale={stale}
+          channels={channels}
+        />
       ) : (
         <PeersSection d={d} live={live} focus={focus} channels={channels} />
       )}
+      <MirrorsSection mirrors={d.mirrors} />
       {details.files ? <FilesSection d={d} files={details.files} focus={focus} /> : null}
     </div>
   );
@@ -138,9 +153,11 @@ function ReadyBody({ d, live, actions, details }: BodyProps & { details: Downloa
 
 function DrawerBody(props: BodyProps) {
   const { t } = useT();
-  const { load, retry } = useDownloadDetails(props.d.id);
+  const { load, retry } = useDownloadDetails(props.d);
   if (load.status === "loading") return <Skeleton />;
-  if (load.status === "ready") return <ReadyBody {...props} details={load.details} />;
+  if (load.status === "ready") {
+    return <ReadyBody {...props} details={load.details} stale={load.forState !== props.d.state} />;
+  }
   return (
     <div className={`${BODY} pt-4`}>
       <Banner

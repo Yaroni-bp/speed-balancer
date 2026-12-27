@@ -1,10 +1,11 @@
-// Speed Balancer — UI <-> core contract (Tauri v2 commands + events). Version 4 (CR-2, iteration 4: statistics L10,
-// categories L09, Firefox L01b; keeps v3.1, v2 + CR-3).
+// Speed Balancer — UI <-> core contract (Tauri v2 commands + events). Version 4.3 (iteration 6: incoming torrent
+// connections; keeps v4.2: speed switches, mirrors; v4.1: connections per channel, file parts; v4: statistics, categories, Firefox; v3.1, v2 + CR-3).
 // Single source for frontend (imports this file via the `@contracts` alias) and backend
 // (serde mirror in crates/sb-core/src/api/, `rename_all = "camelCase"`, `deny_unknown_fields`; Serialize + Deserialize on all DTOs).
 // Optional TS fields (`?`) map to `Option<T>` with `skip_serializing_if = "Option::is_none"`; `T | null` maps to `Option<T>` always serialized.
 // Changes only by the architect (frozen after approval; CHANGE_REQUEST otherwise).
 // Iteration 3 shapes are marked "v3", iteration 4 shapes "v4"; rules behind them: ARCHITECTURE.md §16.
+// Iteration 5 shapes are marked "v4.1"; rules: ARCHITECTURE.md §17. Iteration 6 shapes are marked "v4.2", "v4.3"; rules: §18.
 //
 // Wire rules
 // - Every command takes either no arguments or exactly one argument named `req`:
@@ -205,6 +206,22 @@ export interface TorrentInfo {
   seedPause: SeedPauseReason | null;
 }
 
+/** v4.2: why a mirror is not used. off = switch off · singleStream = the file is downloaded in one stream. */
+export type MirrorSkipReason =
+  | "off"
+  | "singleStream"
+  | "noRanges"
+  | "sizeMismatch"
+  | "changed"
+  | "unreachable"
+  | "failed";
+
+/** v4.2: `host` only (no scheme, port, path or userinfo). skip null = in use, or not checked yet. */
+export interface MirrorStatus {
+  host: string;
+  skip: MirrorSkipReason | null;
+}
+
 /** Slow-changing fields; sent on bootstrap and on every state change (`download:changed`). */
 export interface DownloadSummary {
   id: DownloadId;
@@ -234,6 +251,11 @@ export interface DownloadSummary {
    * lists in force then; later list edits do not move existing items. Records older than v4 get it from `name` on load.
    */
   category: CategoryId;
+  /**
+   * v4.2 (FR-077): order as added; [] for torrents and items without mirrors. A changed `skip` also sends
+   * `download:changed`, without a state change.
+   */
+  mirrors: MirrorStatus[];
 }
 
 // ---------- download details (drawer, FR-029/030) ----------
@@ -249,12 +271,24 @@ export interface TorrentFileDetail {
   selected: boolean;
 }
 
-/** Static part, fetched once when the drawer opens. Live numbers come with `stats:tick` (`StatsTick.focus`). */
+/** v4.1: bytes `[start, end)` of the file: integers, `end` exclusive, `start < end`. */
+export type ByteRange = [start: number, end: number];
+
+/**
+ * Fetched when the drawer opens, and again (v4.1, HTTP) on every change of `DownloadSummary.state` while it is open.
+ * Live numbers come with `stats:tick` (`StatsTick.focus`).
+ */
 export interface DownloadDetails {
   id: DownloadId;
   source: DownloadSource;
   /** Torrent only, ordered by `index`; null for HTTP. */
   files: TorrentFileDetail[] | null;
+  /**
+   * v4.1 (FR-073): saved finished ranges, for when no live `segments` are sent (paused, completed, waiting, error …).
+   * Same order and limit as `SegmentCounts.doneRanges`; completed = `[[0, sizeBytes]]`; `[]` = nothing on disk yet.
+   * null for torrents and whenever `DownloadSummary.singleChannelReason` is set. May be up to 2 s old while running.
+   */
+  doneRanges: ByteRange[] | null;
 }
 
 export interface ChannelSegments {
@@ -265,6 +299,20 @@ export interface ChannelSegments {
   active: number;
 }
 
+/**
+ * v4.1 (FR-073): one range being fetched now. Progress = `(pos - start) / (end - start)`; `start <= pos <= end`,
+ * `start < end`. `end` may shrink between ticks (the back half was handed to another connection).
+ */
+export interface ActivePart {
+  channelId: ChannelId;
+  /** First byte of this connection's range. */
+  start: number;
+  /** Next byte it will receive. */
+  pos: number;
+  /** Exclusive. */
+  end: number;
+}
+
 export interface SegmentCounts {
   /** All finished segments (from the saved ranges, survives restarts). */
   done: number;
@@ -272,6 +320,18 @@ export interface SegmentCounts {
   /** Not yet handed to any channel. */
   remaining: number;
   perChannel: ChannelSegments[];
+  /**
+   * v4.1 (FR-073): every received byte, merged (no overlapping or touching ranges), ascending. Includes `[start, pos)` of
+   * the active parts, so draw `activeParts` on top and never add the two up (totals: `DownloadLive.doneBytes`).
+   * At most 256; above that only the 256 longest are sent (ties: lower start), so missing bytes never look finished.
+   */
+  doneRanges: ByteRange[];
+  /**
+   * v4.1 (FR-073): ascending by `start`, then older first. At most 128; above that the first 128 are sent (`active`
+   * stays the true count). Two entries whose `[pos, end)` overlap = two connections racing for the same bytes; both
+   * are listed, each with its own channel (ARCHITECTURE.md §17).
+   */
+  activeParts: ActivePart[];
 }
 
 export interface ChannelPeers {
@@ -282,7 +342,7 @@ export interface ChannelPeers {
 /** Live drawer data for the focused item (`download_focus`), sent inside every `stats:tick`. */
 export interface DownloadFocusLive {
   id: DownloadId;
-  /** HTTP only (null for torrents and for items that are not running). */
+  /** HTTP only (null for torrents, for items that are not running and, as before, for single-stream runs). */
   segments: SegmentCounts | null;
   /**
    * Torrent only: open peer connections per channel. Null unless this torrent is the only one transferring in its
@@ -368,6 +428,26 @@ export interface Settings {
   balancing: Balancing;
   /** 1..10, default 3. */
   maxActiveDownloads: number;
+  /**
+   * v4.1 (FR-072): connections one HTTP download opens on each of its channels (start value and upper limit). Integer
+   * 1..16, default 8 (also when settings.json lacks it). Out of range -> `invalid_input` with params.field =
+   * "connectionsPerChannel". Applies to running downloads within 2 s; no effect on torrents or System-wide.
+   */
+  connectionsPerChannel: number;
+  /**
+   * v4.2 (FR-075): spread connections over all IP addresses of the host. This and the next two switches: default false
+   * (also when settings.json lacks them), read when a download starts or resumes, never applied to a running one.
+   */
+  spreadOverServers: boolean;
+  /** v4.2 (FR-076): find the connection count by measured speed; `connectionsPerChannel` stays the upper limit. */
+  autoTuneConnections: boolean;
+  /** v4.2 (FR-077): the add dialog offers mirrors and downloads use them. */
+  useMirrors: boolean;
+  /**
+   * v4.3 (FR-078): accept incoming torrent peers. Default false (also when settings.json lacks it); applies at once.
+   * The result arrives in `torrentIncoming:changed`.
+   */
+  torrentIncoming: boolean;
   /** "Keep seeding after finishing" (FR-034). Default false. Sets `seedWanted` on torrents when they complete. */
   keepSeeding: boolean;
   /** v2. Replaced whole by settings_update; invalid -> `invalid_input` with params.field = "schedule". */
@@ -380,6 +460,16 @@ export interface Settings {
    */
   categories: Categories;
 }
+
+// ---------- incoming torrent connections (v4.3, FR-078; rules: ARCHITECTURE.md §18.9) ----------
+/**
+ * off · waiting = no torrent session or no usable channel yet · systemWide = paused by that mode · portBusy, failed = not
+ * listening. `off` while `Settings.torrentIncoming` is true = being applied.
+ */
+export type TorrentIncomingState = "off" | "waiting" | "listening" | "systemWide" | "portBusy" | "failed";
+
+/** `port`: null until one was chosen. `listening` = open on this PC, not proof that peers get through a firewall or router. */
+export interface TorrentIncoming { state: TorrentIncomingState; port: number | null }
 
 // ---------- categories (v4, FR-068/069; rules: ARCHITECTURE.md §16.6) ----------
 /** Built-in, fixed set. Display names come from i18n; folder names are fixed English (§16.6 table). */
@@ -598,9 +688,20 @@ export interface TorrentMeta {
 
 export type TorrentSource = { kind: "magnet"; uri: string } | { kind: "file"; path: string };
 
+/** v4.2 (FR-077) `mirrors`: 0..5 http/https links to the same file; absent = none. Invalid -> `MirrorReject`. */
 export type AddSource =
-  | { kind: "http"; token: SourceToken }
+  | { kind: "http"; token: SourceToken; mirrors?: string[] }
   | { kind: "torrent"; token: SourceToken; fileIndexes: number[] };
+
+/**
+ * v4.2: `params` of `invalid_input` for mirrors (documentation type). `index` is 0-based in the sent list; absent for
+ * too_many. Never the link itself.
+ */
+export interface MirrorReject {
+  field: "mirrors";
+  reason: "invalid_url" | "duplicate" | "too_many";
+  index?: number;
+}
 
 /** Something handed to the app from outside (second launch, file association, magnet: link). */
 export type Incoming =
@@ -630,6 +731,8 @@ export interface Bootstrap {
   browser: BrowserIntegration;
   /** v2: handoffs that arrived before the UI listened (app started by the native host), oldest first. */
   handoffs: HandoffOffer[];
+  /** v4.3 */
+  torrentIncoming: TorrentIncoming;
 }
 
 // ---------- requests ----------
@@ -828,6 +931,8 @@ export interface Events {
    * its dialog is open, shows `err.not_found`. Not sent for offers ended by `download_add` or `handoff_discard`.
    */
   "app:handoff-expired": HandoffIdReq;
+  /** v4.3 (FR-078): on every change of state or port. */
+  "torrentIncoming:changed": TorrentIncoming;
 }
 
 export type EventName = keyof Events;

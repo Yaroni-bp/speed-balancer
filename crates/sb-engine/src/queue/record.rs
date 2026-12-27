@@ -49,6 +49,7 @@ pub(crate) fn new_record(item: NewItem) -> DownloadRecord {
         start_now: false,
         from_browser: false,
         category: None,
+        mirrors: Vec::new(),
     }
 }
 

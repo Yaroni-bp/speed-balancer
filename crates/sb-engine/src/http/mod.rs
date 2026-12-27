@@ -1,9 +1,12 @@
 //! HTTP segmented downloader: link probe, per-download job, range streams per channel, part-file writer.
 
+mod addrs;
 mod ctx;
+mod endpoints;
 mod file;
 mod job;
 mod lanes;
+mod mirrors;
 mod probe;
 mod shared;
 mod supervise;
@@ -269,7 +272,8 @@ impl Engine {
     #[cfg(any(test, feature = "testkit"))]
     pub fn http_channel_segments(&self, id: &str, channel: &str) -> Option<ChannelSegments> {
         let snapshot = self.http.segment_snapshot(id)?;
-        let active = snapshot.live.iter().filter(|(ch, _)| ch == channel).count();
+        let live = snapshot.live.iter();
+        let active = live.filter(|part| part.channel_id == channel).count();
         Some(ChannelSegments {
             id: channel.to_owned(),
             done: snapshot.finished.get(channel).copied().unwrap_or(0),

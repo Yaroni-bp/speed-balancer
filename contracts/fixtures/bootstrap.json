@@ -7,6 +7,11 @@
     "mode": "appOnly",
     "balancing": "compatible",
     "maxActiveDownloads": 3,
+    "connectionsPerChannel": 8,
+    "spreadOverServers": false,
+    "autoTuneConnections": false,
+    "useMirrors": true,
+    "torrentIncoming": false,
     "keepSeeding": false,
     "schedule": { "enabled": true, "days": [0, 1, 2, 3, 4, 5, 6], "startMin": 60, "stopMin": 420 },
     "speedLimit": { "enabled": true, "bytesPerSec": 2000000 },
@@ -155,7 +160,11 @@
       "waitReason": "schedule",
       "startNow": false,
       "fromBrowser": true,
-      "category": "archives"
+      "category": "archives",
+      "mirrors": [
+        { "host": "mirror.example.net", "skip": null },
+        { "host": "files.example.com", "skip": "sizeMismatch" }
+      ]
     },
     {
       "id": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f607182",
@@ -175,7 +184,8 @@
       "waitReason": "dataCap",
       "startNow": true,
       "fromBrowser": false,
-      "category": "video"
+      "category": "video",
+      "mirrors": []
     },
     {
       "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
@@ -203,7 +213,8 @@
       "waitReason": null,
       "startNow": false,
       "fromBrowser": false,
-      "category": "archives"
+      "category": "archives",
+      "mirrors": []
     },
     {
       "id": "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
@@ -231,7 +242,8 @@
       "waitReason": null,
       "startNow": false,
       "fromBrowser": false,
-      "category": "archives"
+      "category": "archives",
+      "mirrors": []
     }
   ],
   "notices": [{ "code": "networkRestoredAfterCrash" }],
@@ -267,5 +279,6 @@
       "sourceBrowser": "firefox",
       "siteHost": "media.example.net"
     }
-  ]
+  ],
+  "torrentIncoming": { "state": "off", "port": null }
 }

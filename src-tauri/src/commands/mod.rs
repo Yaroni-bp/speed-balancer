@@ -51,6 +51,7 @@ pub async fn app_bootstrap(state: State<'_, AppState>) -> Res<Bootstrap> {
         autostart,
         browser: engine.browser_integration(),
         handoffs: engine.handoffs(),
+        torrent_incoming: engine.torrent_incoming(),
     })
 }
 

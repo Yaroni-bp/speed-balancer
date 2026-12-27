@@ -72,6 +72,28 @@ pub struct TorrentInfo {
     pub seed_pause: Option<SeedPauseReason>,
 }
 
+/// Why a mirror is not used (FR-077).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MirrorSkipReason {
+    Off,
+    SingleStream,
+    NoRanges,
+    SizeMismatch,
+    Changed,
+    Unreachable,
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MirrorStatus {
+    /// Host only: no scheme, port, path or userinfo.
+    pub host: String,
+    /// `None` = in use, or not checked yet.
+    pub skip: Option<MirrorSkipReason>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct DownloadSummary {
@@ -95,6 +117,8 @@ pub struct DownloadSummary {
     pub from_browser: bool,
     /// Set once at `download_add`; older records get it on load.
     pub category: CategoryId,
+    /// Order as added; empty for torrents and items without mirrors.
+    pub mirrors: Vec<MirrorStatus>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

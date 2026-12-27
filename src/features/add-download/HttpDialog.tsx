@@ -23,6 +23,8 @@ import { ICON } from "@/shared/ui/icon";
 import { Modal, ModalBody, ModalFooter } from "@/shared/ui/modal";
 import { ChannelChips, type ChannelChoice, useChannelChoice } from "./ChannelChips";
 import { ErrorBanner } from "./ErrorBanner";
+import { MirrorsField } from "./MirrorsField";
+import { type MirrorsState, useMirrorsField } from "./mirrors";
 import { isMagnet, isRetryable, requestForText } from "./model";
 import { OfferFile } from "./OfferFile";
 import { FileBlock, FileSkeleton } from "./parts";
@@ -180,11 +182,12 @@ interface ProbeBodyProps {
   offer: HandoffOffer | null;
   choice: ChannelChoice;
   folder: SuggestedDir;
+  mirrors: MirrorsState;
   busy: boolean;
   onClose: () => void;
 }
 
-function ProbeBody({ probe, offer, choice, folder, busy, onClose }: ProbeBodyProps) {
+function ProbeBody({ probe, offer, choice, folder, mirrors, busy, onClose }: ProbeBodyProps) {
   if (probe.status === "error" && probe.error.code === "no_channels")
     return <ErrorBanner error={probe.error} onLeave={onClose} />;
   const result = probe.status === "ok" ? probe.result : null;
@@ -197,6 +200,7 @@ function ProbeBody({ probe, offer, choice, folder, busy, onClose }: ProbeBodyPro
       {file}
       <SuggestedFolderField folder={folder} suggestion={result} disabled={busy} />
       <ChannelChips choice={choice} disabled={busy} onLeave={onClose} />
+      {mirrors.enabled ? <MirrorsField mirrors={mirrors} disabled={busy} /> : null}
     </>
   );
 }
@@ -283,11 +287,17 @@ function useHttpStart({ initialUrl, onClose, handoff }: HttpDialogProps) {
     onClose();
     handoff?.release(field.linkedOffer !== null);
   });
+  const mirrors = useMirrorsField(add);
   // A browser offer probes and starts in one go, so its folder comes from that result, not from the last render.
   const start = ({ token, suggestedDir }: LinkProbeResult) => {
     if (!choice.valid || !settings) return;
     const saveDir = folder.picked ?? suggestedDir;
-    void add.submit({ source: { kind: "http", token }, saveDir, channelIds: choice.channelIds });
+    const source = {
+      kind: "http" as const,
+      token,
+      ...(mirrors.links.length > 0 && { mirrors: mirrors.links }),
+    };
+    void add.submit({ source, saveDir, channelIds: choice.channelIds });
   };
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -302,7 +312,11 @@ function useHttpStart({ initialUrl, onClose, handoff }: HttpDialogProps) {
     onClose();
     handoff?.release(false);
   };
-  return { field, choice, folder, add, onSubmit, cancel };
+  const onLinkChange = (value: string) => {
+    mirrors.dropReject();
+    field.onChange(value);
+  };
+  return { field, choice, folder, mirrors, add, onLinkChange, onSubmit, cancel };
 }
 
 /**
@@ -311,7 +325,7 @@ function useHttpStart({ initialUrl, onClose, handoff }: HttpDialogProps) {
  */
 export function HttpDialog(props: HttpDialogProps) {
   const { t } = useT();
-  const { field, choice, folder, add, onSubmit, cancel } = useHttpStart(props);
+  const { field, choice, folder, mirrors, add, onLinkChange, onSubmit, cancel } = useHttpStart(props);
   const { url, probe, probed, linkedOffer } = field;
   const probing = probe.status === "probing";
   const canStart = probed !== null || linkedOffer !== null;
@@ -322,17 +336,20 @@ export function HttpDialog(props: HttpDialogProps) {
       <form noValidate onSubmit={(e) => void onSubmit(e)} className="flex min-h-0 flex-col">
         <ModalBody>
           {props.handoff?.header}
-          <LinkField url={url} probe={probe} onChange={field.onChange} onCheck={(v) => void field.check(v)} />
+          <LinkField url={url} probe={probe} onChange={onLinkChange} onCheck={(v) => void field.check(v)} />
           <ProbeBody
             probe={probe}
             offer={linkedOffer}
             choice={choice}
             folder={folder}
+            mirrors={mirrors}
             busy={add.busy || probing}
             onClose={cancel}
           />
           {expired ? <ErrorBanner error={EXPIRED} onLeave={cancel} /> : null}
-          {add.error && !expired ? <ErrorBanner error={add.error} onLeave={cancel} /> : null}
+          {add.error && !mirrors.reject && !expired ? (
+            <ErrorBanner error={add.error} onLeave={cancel} />
+          ) : null}
           {props.handoff ? <Help>{t("handoff.cancelNote")}</Help> : null}
         </ModalBody>
         <HttpFooter

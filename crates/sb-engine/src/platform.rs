@@ -4,13 +4,16 @@
 use std::fs::File;
 use std::future::Future;
 use std::io;
-use std::net::{Ipv4Addr, Ipv6Addr};
+#[cfg(any(test, feature = "testkit"))]
+use std::net::{IpAddr, SocketAddr};
+use std::net::{Ipv4Addr, Ipv6Addr, SocketAddrV4, TcpListener};
 use std::path::Path;
 use std::pin::Pin;
 
 use sb_core::api::{
     AppNotice, AutostartApproval, Balancing, BrowserIntegration, Channel, ChannelId,
     DownloadRemoved, DownloadSummary, HandoffIdReq, HandoffOffer, Session, Settings, StatsTick,
+    TorrentIncoming,
 };
 use sb_core::channel::AdapterInfo;
 use sb_core::exclusions::ExclusionKey;
@@ -64,6 +67,9 @@ pub trait NetPlatform: Send + Sync + 'static {
     fn watch(&self) -> mpsc::Receiver<()>;
     /// Pins `socket` to the channel's adapter before connect (IP_UNICAST_IF on Windows).
     fn bind(&self, socket: &Socket, channel: &ChannelId, family: IpFamily) -> io::Result<()>;
+    /// Listener for incoming peers on the channel's own IPv4 `addr`, exclusive and pinned like `bind`.
+    /// Any other address is refused, the unspecified one and loopback included; never a fallback.
+    fn listen(&self, channel: &ChannelId, addr: SocketAddrV4) -> io::Result<TcpListener>;
     fn counters(&self, channel: &ChannelId) -> Option<Counters>;
     /// Channel of the Windows default route.
     fn default_channel(&self) -> Option<ChannelId>;
@@ -77,6 +83,14 @@ pub trait NetPlatform: Send + Sync + 'static {
     fn allow_loopback(&self) -> bool {
         false
     }
+    /// Testkit only: the addresses of a made-up host name, instead of the system resolver.
+    #[cfg(any(test, feature = "testkit"))]
+    fn host_addrs(&self, _host: &str) -> Option<Vec<IpAddr>> {
+        None
+    }
+    /// Testkit only: told about every address right before the TCP connect.
+    #[cfg(any(test, feature = "testkit"))]
+    fn dialing(&self, _addr: SocketAddr) {}
 }
 
 /// Which file on disk an item wrote (volume serial + file index): survives a rename, not a copy.
@@ -154,6 +168,7 @@ pub enum EngineEvent {
     /// `app:handoff`: the offer only (no cookies, referrer or UA); src-tauri also shows the window.
     Handoff(HandoffOffer),
     HandoffExpired(HandoffIdReq),
+    TorrentIncomingChanged(TorrentIncoming),
     /// Core only (native 90 % toast, FR-059); the UI learns usage from `channels:changed`.
     #[serde(skip)]
     CapWarning(CapToast),
@@ -174,6 +189,7 @@ impl EngineEvent {
             Self::BrowserChanged(_) => events::BROWSER_CHANGED,
             Self::Handoff(_) => events::APP_HANDOFF,
             Self::HandoffExpired(_) => events::APP_HANDOFF_EXPIRED,
+            Self::TorrentIncomingChanged(_) => events::TORRENT_INCOMING_CHANGED,
             Self::CapWarning(_) => CAP_WARNING_EVENT,
         }
     }

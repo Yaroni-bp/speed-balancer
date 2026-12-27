@@ -49,6 +49,7 @@ fn record(id: &str) -> DownloadRecord {
         start_now: false,
         from_browser: false,
         category: None,
+        mirrors: Vec::new(),
     }
 }
 

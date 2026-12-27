@@ -8,6 +8,7 @@ use sb_core::api::{
     AppError, DownloadDetails, DownloadFocusLive, DownloadFocusReq, DownloadIdReq, DownloadSource,
     ErrorCode,
 };
+use sb_core::segment::longest_ranges;
 
 use crate::engine::Engine;
 
@@ -18,10 +19,12 @@ impl Engine {
             return Ok(torrent::details(self, &record).await);
         }
         let record = self.queue.get(&req.id).ok_or(ErrorCode::NotFound)?;
+        let ranged = record.single_channel_reason.is_none();
         Ok(DownloadDetails {
             id: record.id,
             source: DownloadSource::Url { url: record.url },
             files: None,
+            done_ranges: ranged.then(|| longest_ranges(record.done_ranges)),
         })
     }
 

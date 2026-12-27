@@ -11,7 +11,9 @@ use sb_core::stats::Meter;
 use tokio::task::JoinHandle;
 use tokio::time::MissedTickBehavior;
 
+use super::endpoints::Families;
 use super::lanes::{LaneShared, run_lane};
+use super::mirrors::Mirrors;
 use super::shared::JobShared;
 use super::worker::run_sequential;
 use super::{all_capped, backup_held, can_finish, desired_channels};
@@ -51,6 +53,7 @@ struct Supervisor<'a> {
     last_err: Option<EngineError>,
     meter: Meter,
     last_rx: BTreeMap<ChannelId, u64>,
+    mirrors: Mirrors,
 }
 
 /// Lane tasks are separate tokio tasks: aborting the job (pause, remove) must stop them too.
@@ -69,6 +72,7 @@ pub(crate) async fn supervise(
     job: Arc<JobShared>,
     item_channels: Vec<ChannelId>,
 ) -> Result<TransferEnd, EngineError> {
+    let mirrors = Mirrors::start(engine, id, &job);
     let mut sup = Supervisor {
         engine,
         id,
@@ -81,6 +85,7 @@ pub(crate) async fn supervise(
         last_err: None,
         meter: Meter::new(),
         last_rx: BTreeMap::new(),
+        mirrors,
     };
     sup.drive().await
 }
@@ -92,13 +97,17 @@ impl Supervisor<'_> {
         let (mut last_stats, mut last_persist) = (Instant::now(), Instant::now());
         loop {
             tick.tick().await;
-            if let Some(status) = self.job.revalidate_status() {
+            // Asked before the notes are saved: a wrong file seen until then must reach the record.
+            let revalidate = self.job.revalidate_status();
+            self.mirrors.sync(self.engine, &self.job).await;
+            if let Some(status) = revalidate {
                 return Ok(TransferEnd::Revalidate(status));
             }
             self.reap().await;
             if self.job.is_finished() {
                 return Ok(TransferEnd::Done);
             }
+            self.apply_limit();
             self.balance();
             if self.give_up() {
                 return Err(self.last_err.take().unwrap_or(ErrorCode::NoChannels.into()));
@@ -111,6 +120,17 @@ impl Supervisor<'_> {
                 self.persist().await;
                 last_persist = Instant::now();
             }
+        }
+    }
+
+    /// A changed "connections per channel" reaches running lanes; a sequential run has one stream.
+    fn apply_limit(&self) {
+        if !self.job.is_ranged() {
+            return;
+        }
+        let limit = self.engine.connections_per_channel();
+        for (ch, lane) in &self.lanes {
+            lane.shared.set_limit(&self.job, ch, limit);
         }
     }
 
@@ -174,10 +194,29 @@ impl Supervisor<'_> {
             .filter(|ch| !self.lanes.contains_key(ch))
             .take(room)
             .collect();
+        self.offer_channels(&new);
         for ch in new {
             self.spawn_lane(ch);
         }
         self.release_idle_channels();
+    }
+
+    /// Tells the endpoints which channels carry the run and what each can reach; before a new lane
+    /// starts, or it would find no address to use.
+    fn offer_channels(&self, new: &[ChannelId]) {
+        let registry = self.engine.channels.registry();
+        let carrying = registry
+            .entries()
+            .map(|e| &e.channel)
+            .filter(|c| self.lanes.contains_key(&c.id) || new.contains(&c.id));
+        let families = carrying.map(|c| {
+            let families = Families {
+                ipv4: c.ipv4.is_some(),
+                ipv6: c.ipv6.is_some(),
+            };
+            (c.id.clone(), families)
+        });
+        self.job.endpoints.set_channels(families.collect());
     }
 
     /// Unwanted lanes on a channel that left by role drain (running ranges finish, FR-056); any other
@@ -203,7 +242,8 @@ impl Supervisor<'_> {
     fn spawn_lane(&mut self, channel: ChannelId) {
         let client = client_for(self.engine.dialer(), channel.clone());
         let job = self.job.clone();
-        let shared = Arc::<LaneShared>::default();
+        let limit = self.engine.connections_per_channel();
+        let shared = Arc::new(LaneShared::new(limit, job.opts.auto_tune));
         let task = if job.is_ranged() {
             tokio::spawn(run_lane(job, client, shared.clone()))
         } else {

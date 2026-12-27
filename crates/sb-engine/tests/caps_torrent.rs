@@ -6,8 +6,9 @@
 mod http_support;
 
 use std::sync::Arc;
+use std::time::Duration;
 
-use http_support::{engine, listed, pause, resume};
+use http_support::{engine, listed, pause, resume, wait_until_async};
 use sb_core::api::{
     AddSource, ChannelCapReq, ChannelIdReq, DataCapSetting, DownloadAddReq, DownloadState,
     DownloadSummary, WaitReason,
@@ -19,6 +20,8 @@ use sb_engine::testkit::{TempDir, Testkit};
 
 /// Smallest cap the contract allows.
 const MIN_CAP: u64 = 10_000_000;
+/// Longest gap between the record's state and librqbit following it (one record save).
+const FOLLOW_WAIT: Duration = Duration::from_secs(5);
 const TODAY: LocalDate = LocalDate {
     year: 2026,
     month: 12,
@@ -67,18 +70,25 @@ async fn cap_all(engine: &Engine, kit: &Testkit) {
     engine.testkit_caps_tick().await;
 }
 
+/// The background caps ticker may win the hold or release: it changes the record, saves it, and only
+/// then tells librqbit, while the test's own tick finds nothing left to do.
+async fn wait_librqbit_paused(engine: &Engine, hash: &str, paused: bool) {
+    let follows = || async { engine.testkit_torrent_paused(hash).await == Some(paused) };
+    wait_until_async(FOLLOW_WAIT, follows).await;
+}
+
 async fn assert_cap_wait(engine: &Arc<Engine>, id: &str, hash: &str) {
     let row = listed(engine, id).await;
     assert_eq!(row.state, DownloadState::Waiting);
     assert_eq!(row.wait_reason, Some(WaitReason::DataCap));
-    assert_eq!(engine.testkit_torrent_paused(hash).await, Some(true));
+    wait_librqbit_paused(engine, hash, true).await;
 }
 
 async fn assert_downloading(engine: &Arc<Engine>, id: &str, hash: &str) {
     let row = listed(engine, id).await;
     assert_eq!(row.state, DownloadState::Downloading);
     assert_eq!(row.wait_reason, None);
-    assert_eq!(engine.testkit_torrent_paused(hash).await, Some(false));
+    wait_librqbit_paused(engine, hash, false).await;
 }
 
 /// `download:changed` transitions of the item into a `dataCap` wait (status ticks may re-emit).

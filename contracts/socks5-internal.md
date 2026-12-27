@@ -39,4 +39,6 @@ Each tunnel counts bytes per channel (rx and tx) and per session (username) into
 tell torrents of one session apart, so the per-channel split is known per session: `DownloadLive.channels` and
 `DownloadFocusLive.peersByChannel` of a torrent are filled only while it is the only torrent transferring in its
 session, otherwise empty/null and the UI hides the split (no estimated numbers).
-Incoming peer connections are disabled in MVP (no listen port, no UPnP), so all torrent traffic passes this proxy.
+Incoming peers (FR-078, ARCHITECTURE §18.9) are off by default: no listen port, no UPnP, so all peer TCP traffic passes this
+proxy. With the switch on they do not pass it: the front listener hands them to librqbit on `127.0.0.1` through the same
+relay, so bytes, data caps and speed limits count as for a download tunnel. Seeding stays outgoing-only.

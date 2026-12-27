@@ -17,6 +17,7 @@ function applyBootstrap(data: Bootstrap): void {
   s.setScheduleStatus(data.scheduleStatus);
   s.setAutostart(data.autostart);
   s.setBrowser(data.browser);
+  s.setTorrentIncoming(data.torrentIncoming);
   s.setHandoffs(data.handoffs);
   s.setBoot({ status: "ready", error: null, version: data.version });
 }
@@ -63,6 +64,7 @@ function subscribeAll(): Promise<Unlisten>[] {
     listen("app:notice", s.addNotice),
     listen("schedule:changed", s.setScheduleStatus),
     listen("browser:changed", s.setBrowser),
+    listen("torrentIncoming:changed", s.setTorrentIncoming),
     listen("app:handoff", s.addHandoff),
     listen("app:handoff-expired", ({ id }) => s.removeHandoff(id)),
   ];

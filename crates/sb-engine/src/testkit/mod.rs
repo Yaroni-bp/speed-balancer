@@ -7,7 +7,7 @@ mod net;
 mod server;
 mod system;
 
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -15,7 +15,7 @@ use std::time::Duration;
 pub use ledger::Ledger;
 pub use local::{FakeApps, FakeAutostart, FixedClock};
 pub use net::FakeNet;
-pub use server::{FILE_PATH, ServeMode, TRACE_PATH, TestServer};
+pub use server::{FILE_PATH, FileRequest, ServeMode, TRACE_PATH, TestServer};
 pub use system::{FakeShell, FakeSystem, RecordingSink};
 
 use sb_core::api::{ChannelId, Settings};
@@ -92,6 +92,12 @@ impl Testkit {
             apps: Arc::new(FakeApps::default()),
             data_dir: TempDir::new("kit"),
         })
+    }
+
+    /// Another server on `ip` with the main one's port, as if one host had several addresses.
+    pub async fn server_at(&self, ip: IpAddr) -> std::io::Result<TestServer> {
+        let addr = SocketAddr::new(ip, self.server.addr().port());
+        TestServer::start_at(self.ledger.clone(), addr).await
     }
 
     pub fn platform(&self) -> Platform {

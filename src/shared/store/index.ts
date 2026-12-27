@@ -9,7 +9,7 @@ import { createSessionSlice } from "./session";
 import { createSettingsSlice, selectLanguage } from "./settings";
 import type { AppState } from "./types";
 
-/** Single app store, fed only by `app_bootstrap`, the 11 core events and command results (./sync.ts). */
+/** Single app store, fed only by `app_bootstrap`, the core events and command results (./sync.ts). */
 export const useAppStore = create<AppState>()((...a) => ({
   ...createBootSlice(...a),
   ...createSettingsSlice(...a),
@@ -40,6 +40,7 @@ export const useAlerts = () => useAppStore((s) => s.alerts);
 export const useScheduleStatus = () => useAppStore((s) => s.scheduleStatus);
 export const useAutostart = () => useAppStore((s) => s.autostart);
 export const useBrowserStatus = () => useAppStore((s) => s.browser);
+export const useTorrentIncoming = () => useAppStore((s) => s.torrentIncoming);
 export const useHandoffs = () => useAppStore((s) => s.handoffs);
 /** Live drawer data for the focused item; null without a focus or before its first tick. */
 export const useFocusLive = () => useAppStore((s) => s.live?.focus ?? null);

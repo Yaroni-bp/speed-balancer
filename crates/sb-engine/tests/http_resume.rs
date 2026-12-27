@@ -34,7 +34,7 @@ async fn pause_restart_resume_continues_from_saved_ranges() {
     let size = 32 * MIB;
     let source = data(size);
     kit.server.set_file(source.clone());
-    kit.server.set_throttle(Some(MIB as u64));
+    kit.server.set_throttle(Some(512 * KIB as u64));
     let save = TempDir::new("resume");
     let paused = download_then_pause(&kit, save.path()).await;
     assert!(save.path().join(format!("{}.sbpart", paused.name)).exists());
@@ -67,7 +67,7 @@ async fn a_changed_etag_on_resume_restarts_from_zero_with_a_notice() {
     let kit = kit(1).await;
     let old = data(8 * MIB);
     kit.server.set_file(old.clone());
-    kit.server.set_throttle(Some(512 * KIB as u64));
+    kit.server.set_throttle(Some(256 * KIB as u64));
     let engine = engine(&kit, kit.config()).await;
     let save = TempDir::new("etag");
     let item = add(&engine, &kit, &kit.server.file_url(), save.path()).await;
@@ -94,7 +94,7 @@ async fn a_file_changed_mid_download_restarts_instead_of_mixing_versions() {
     let kit = kit(2).await;
     let old = data(8 * MIB);
     kit.server.set_file(old.clone());
-    kit.server.set_throttle(Some(512 * KIB as u64));
+    kit.server.set_throttle(Some(256 * KIB as u64));
     let engine = engine(&kit, kit.config()).await;
     let save = TempDir::new("midchange");
     let item = add(&engine, &kit, &kit.server.file_url(), save.path()).await;

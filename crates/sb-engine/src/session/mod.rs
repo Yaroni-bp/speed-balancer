@@ -61,6 +61,10 @@ impl SessionState {
         lock(&self.core)
     }
 
+    pub(crate) fn blocks_incoming(&self) -> bool {
+        self.core().blocks_incoming()
+    }
+
     /// Short access; never held across an await.
     fn weights(&self) -> MutexGuard<'_, WeightEstimator> {
         lock(&self.weights)

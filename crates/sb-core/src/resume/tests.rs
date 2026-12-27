@@ -51,6 +51,28 @@ fn restarts_when_a_saved_validator_is_now_missing() {
 }
 
 #[test]
+fn contradicts_only_when_a_field_both_sides_have_differs() {
+    let saved = v(Some("\"abc\""), Some(DATE), Some(100));
+    for other in [
+        v(Some("\"abd\""), Some(DATE), None),
+        v(Some("\"abc\""), Some(OTHER_DATE), None),
+        v(None, Some(OTHER_DATE), None),
+        v(Some("\"abd\""), None, None),
+    ] {
+        assert!(contradicts(&saved, &other), "{other:?}");
+    }
+    for same in [
+        saved.clone(),
+        v(Some("W/\"abc\""), Some(DATE), None),
+        v(None, Some(DATE), None),
+        v(None, None, None),
+    ] {
+        assert!(!contradicts(&saved, &same), "{same:?}");
+    }
+    assert!(!contradicts(&v(None, None, Some(100)), &saved));
+}
+
+#[test]
 fn restore_done_accepts_valid_pairs_over_4_gib() {
     let saved = [[0, 10], [5 * GIB, 6 * GIB], [10, 20]];
     let done = restore_done(&saved, 6 * GIB).unwrap();

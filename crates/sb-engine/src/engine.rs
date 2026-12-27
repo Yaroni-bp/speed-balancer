@@ -188,6 +188,8 @@ impl Engine {
         self.tasks()
             .push(tokio::spawn(torrent::resume_at_launch(self.clone())));
         self.tasks()
+            .push(tokio::spawn(torrent::run_incoming(self.clone())));
+        self.tasks()
             .push(tokio::spawn(schedule::run_ticker(self.clone())));
         self.tasks()
             .push(tokio::spawn(handoff::run_ticker(self.clone())));
@@ -223,6 +225,7 @@ impl Engine {
 
     pub(crate) fn emit(&self, event: EngineEvent) {
         self.session.observe(&event);
+        self.torrent.incoming.observe(&event);
         self.platform.sink.emit(event);
     }
 
@@ -251,21 +254,34 @@ impl Engine {
         self.settings_file().settings.clone()
     }
 
+    /// Read every tick by running downloads, so it copies one number instead of cloning `Settings`.
+    pub(crate) fn connections_per_channel(&self) -> u8 {
+        self.settings_file().settings.connections_per_channel
+    }
+
     /// Validates the merged settings, saves them through the one settings writer, applies the speed
-    /// limit (L11), emits `settings:changed`, then re-evaluates the schedule gate at once.
+    /// limit (L11), closes incoming peers when they are off (even if the save failed), emits `settings:changed`, then re-evaluates the schedule gate at once.
     pub async fn update_settings(
         self: &Arc<Self>,
         req: SettingsUpdateReq,
     ) -> Result<Settings, AppError> {
         let written = self
             .write_settings(|file| {
-                file.settings = file.settings.merged(&req)?;
+                let next = file.settings.merged(&req)?;
+                // Off and on again is how the user asks for another port when this one is taken.
+                if !next.torrent_incoming && self.torrent.incoming.port_busy() {
+                    file.torrent_port = None;
+                }
+                file.settings = next;
                 Ok(())
             })
             .await?;
         let file = written.after;
         self.rate_gates
             .set_global(ratelimit::global_bps(&file.settings.speed_limit));
+        if !file.settings.torrent_incoming {
+            self.incoming_switched_off().await;
+        }
         written.saved?;
         self.emit(EngineEvent::SettingsChanged(file.settings.clone()));
         self.schedule_evaluate(true).await;

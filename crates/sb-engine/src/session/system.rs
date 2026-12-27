@@ -25,6 +25,8 @@ impl Engine {
     /// Elevated start (the only `SystemMode::start` call site); the claim already set `starting`.
     pub(super) async fn start_system(&self) -> Result<(), AppError> {
         let _op = self.session.op.lock().await;
+        // `starting` is already claimed, so nothing opens the port again (FR-078).
+        self.close_incoming().await;
         // Equal weights at every start: traffic from before this session never counts (D28).
         *self.session.weights() = WeightEstimator::new();
         self.ledger.reset_helper();

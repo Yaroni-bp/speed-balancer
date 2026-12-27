@@ -1,10 +1,26 @@
 # Speed Balancer
 
-![Rust](https://img.shields.io/badge/-Rust-000000?style=flat&logo=rust&logoColor=white) ![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat&logo=tauri&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat&logo=windows&logoColor=white) ![Open Source](https://img.shields.io/badge/Open%20Source-Yes-brightgreen?style=flat) [![License MIT](https://img.shields.io/badge/License-MIT-blue?style=flat)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/Yaroni-bp/download-balancer?style=flat)](https://github.com/Yaroni-bp/download-balancer/releases/latest)
+![Rust](https://img.shields.io/badge/-Rust-000000?style=flat&logo=rust&logoColor=white) ![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat&logo=tauri&logoColor=white) ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black) ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat&logo=windows&logoColor=white) ![Open Source](https://img.shields.io/badge/Open%20Source-Yes-brightgreen?style=flat) [![License MIT](https://img.shields.io/badge/License-MIT-blue?style=flat)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/Yaroni-bp/speed-balancer?style=flat)](https://github.com/Yaroni-bp/speed-balancer/releases/latest)
 
-[Install](#install) · [Use cases](#use-cases) · [Similar to](#similar-to) · [Build from source](#build-from-source) · [License](#license)
+[Features](#features) · [Install](#install) · [Use cases](#use-cases) · [Similar to](#similar-to) · [Build from source](#build-from-source) · [License](#license)
 
 Speed Balancer is a Windows 10/11 app that combines several internet connections (Wi-Fi, Ethernet, phone USB tethering) to speed up HTTP and torrent downloads. It runs on your PC, with no account and no cloud server.
+
+## Features
+
+- **Combined channels.** Downloads use several internet connections at the same time.
+- **Files in parts.** If the server allows it, each file is downloaded in parts, with up to 16 connections per channel (8 by default). **Segments** in the download details shows which parts are done and which are in progress.
+- **Slow connections replaced.** A connection that stays much slower than the others on its channel is replaced automatically.
+- **Resume.** A download continues after a pause. If a channel drops, the others take over.
+- **Torrents.** Magnet links and `.torrent` files, with optional seeding after the download finishes.
+- **Limits per channel.** Set a data cap and a speed limit for each channel.
+
+Optional settings under **Settings → Downloads → Advanced**, all off by default:
+
+- **Spread over servers**: if a site has several IP addresses, connections are spread over them.
+- **Auto-tune connections**: adds connections while the speed keeps growing, up to your **Connections per channel** value.
+- **Mirrors**: add up to 5 more links to the same file. Equal size does not prove equal content, so prefer `https://` links from sources you trust.
+- **Incoming torrent connections**: opens a port on this PC so other peers can connect to you. You may need to forward the port on your router. Paused in system-wide mode.
 
 ## Use cases
 
@@ -30,14 +46,14 @@ One connection never runs faster than one channel. Speed adds up when a download
 Open PowerShell (press `Win+X`, then choose **Terminal** or **Windows PowerShell**), paste the command below, and press Enter:
 
 ```powershell
-powershell -ep bypass -c "irm https://raw.githubusercontent.com/Yaroni-bp/download-balancer/main/install.ps1|iex"
+powershell -ep bypass -c "irm https://raw.githubusercontent.com/Yaroni-bp/speed-balancer/main/install.ps1|iex"
 ```
 
 The script downloads the latest installer, verifies it, and runs it. Speed Balancer installs to `C:\Program Files`. Approve the Windows administrator prompt (UAC).
 
 ### Installer
 
-1. Download `speedbalancer_0.1.0_x64-setup.exe` from [Releases](https://github.com/Yaroni-bp/download-balancer/releases/latest).
+1. Download `speedbalancer_0.1.0_x64-setup.exe` from [Releases](https://github.com/Yaroni-bp/speed-balancer/releases/latest).
 2. Run the file and follow the steps.
 
 Requires Windows 10 or 11, 64-bit.

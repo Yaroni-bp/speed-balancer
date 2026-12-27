@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::fs::File;
 use std::io;
+use std::net::{Ipv4Addr, SocketAddrV4, TcpListener};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use sb_core::api::ChannelId;
@@ -21,6 +22,8 @@ struct Entry {
     luid: u64,
     v4_index: u32,
     v6_index: u32,
+    /// Own address of a channel; `None` for VPN adapters, which never listen.
+    listen_ip: Option<Ipv4Addr>,
 }
 
 #[derive(Default)]
@@ -73,6 +76,7 @@ impl NetPlatform for WinNet {
                 luid: a.luid,
                 v4_index: a.if_index,
                 v6_index: a.ipv6_if_index,
+                listen_ip: a.ipv4.filter(|_| a.is_channel()),
             };
             cache.adapters.insert(a.guid.clone(), entry);
             if Some(a.luid) == default_luid {
@@ -102,6 +106,14 @@ impl NetPlatform for WinNet {
             IpFamily::Ipv6 => entry.v6_index,
         };
         winnet::bind::bind_to(socket, index, family, None)
+    }
+
+    fn listen(&self, channel: &ChannelId, addr: SocketAddrV4) -> io::Result<TcpListener> {
+        let entry = self
+            .entry(channel)
+            .filter(|e| e.listen_ip == Some(*addr.ip()))
+            .ok_or_else(|| io::Error::from(io::ErrorKind::AddrNotAvailable))?;
+        winnet::bind::listen_on(entry.v4_index, addr)
     }
 
     fn counters(&self, channel: &ChannelId) -> Option<Counters> {

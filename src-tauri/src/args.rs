@@ -14,7 +14,7 @@ const WRITE_PROBE_BYTES: usize = 8;
 
 /// Every field name of the contract's request types; a serde error names one of these or `req`,
 /// so text from the webview is never echoed back.
-const FIELDS: [&str; 43] = [
+const FIELDS: [&str; 49] = [
     "id",
     "selected",
     "mode",
@@ -27,6 +27,7 @@ const FIELDS: [&str; 43] = [
     "uri",
     "path",
     "token",
+    "mirrors",
     "fileIndexes",
     "saveDir",
     "channelIds",
@@ -36,6 +37,11 @@ const FIELDS: [&str; 43] = [
     "theme",
     "downloadDir",
     "maxActiveDownloads",
+    "connectionsPerChannel",
+    "spreadOverServers",
+    "autoTuneConnections",
+    "useMirrors",
+    "torrentIncoming",
     "keepSeeding",
     "schedule",
     "enabled",

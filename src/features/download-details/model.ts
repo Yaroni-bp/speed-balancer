@@ -1,4 +1,5 @@
 import type {
+  ActivePart,
   ChannelId,
   DownloadFocusLive,
   DownloadLive,
@@ -164,3 +165,24 @@ export function filePercent(
   if (done === undefined) return null;
   return percentDone(done, file.sizeBytes) ?? FULL;
 }
+
+/** Left edge and width of a byte range on a bar of the whole file. */
+export const spanStyle = (start: number, end: number, size: number) => ({
+  left: `${(start / size) * FULL}%`,
+  width: `${((end - start) / size) * FULL}%`,
+});
+
+export interface FilePart extends ActivePart {
+  key: string;
+}
+
+/** Two racing connections may share channel and start, so only the position in the list is unique. */
+export const fileParts = (parts: readonly ActivePart[]): FilePart[] =>
+  parts.map((p, i) => ({ ...p, key: `part-${i}` }));
+
+/** Later = on top: shared bytes of racing parts take the colour of the larger `pos` (tie: first in the list). */
+export const inPaintOrder = (parts: readonly FilePart[]): FilePart[] =>
+  parts
+    .filter((p) => p.pos > p.start)
+    .reverse()
+    .sort((a, b) => a.pos - b.pos);

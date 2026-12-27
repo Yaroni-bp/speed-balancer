@@ -85,6 +85,7 @@ impl Engine {
     /// librqbit follows the record's state now (a user action that landed meanwhile wins). With
     /// no session yet, `reconcile_torrents` applies the stored state when it starts.
     async fn follow_state(&self, c: &Candidate) {
+        let _swap = self.torrent.swap.read().await;
         let Some(session) = self.torrent_session_if_running().await else {
             return;
         };

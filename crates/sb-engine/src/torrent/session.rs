@@ -1,8 +1,9 @@
 //! The librqbit session: every peer and HTTP-tracker connection through the in-process SOCKS5
-//! server (`proxy_url`), no listen port (so no UPnP), no LSD, state under `<data_dir>/torrents/`.
+//! server (`proxy_url`), no UPnP, no LSD, state under `<data_dir>/torrents/`. It listens on loopback
+//! only while incoming peers are on (FR-078), otherwise not at all.
 
 use std::collections::HashMap;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::path::Path;
 use std::str::FromStr;
 use std::sync::{Arc, Weak};
@@ -10,8 +11,8 @@ use std::sync::{Arc, Weak};
 use librqbit::api::TorrentIdOrHash;
 use librqbit::dht::{DhtPersistenceConfig, Id20};
 use librqbit::{
-    ConnectionOptions, DhtSessionConfig, ManagedTorrent, Session, SessionOptions,
-    SessionPersistenceConfig,
+    ConnectionOptions, DhtSessionConfig, ListenerMode, ListenerOptions, ManagedTorrent, Session,
+    SessionOptions, SessionPersistenceConfig,
 };
 use sb_core::api::{AppError, Channel, ChannelId, DownloadKind, DownloadState};
 use sb_core::peers::{PickCtx, Purpose, eligible, pick_channel};
@@ -27,14 +28,29 @@ use crate::socks::{SocksConfig, SocksServer, TunnelPolicy};
 pub(super) const TORRENTS_DIR: &str = "torrents";
 const DHT_FILE: &str = "dht.json";
 
-/// A started session with its SOCKS server and status task.
+/// The SOCKS server and status task with their session; the first two outlive a session restart.
 pub(crate) struct Running {
-    pub(super) session: Arc<Session>,
-    socks: SocksServer,
+    pub(super) socks: SocksServer,
     monitor: JoinHandle<()>,
+    /// The port `session` was started with for incoming peers.
+    pub(super) incoming: Option<u16>,
+    /// `None` only during a restart and after one that failed.
+    pub(super) session: Option<Arc<Session>>,
+}
+
+/// A session and the incoming port it was started with.
+pub(super) struct Started {
+    pub(super) session: Arc<Session>,
+    pub(super) incoming: Option<u16>,
 }
 
 impl Running {
+    pub(super) fn adopt(&mut self, started: Started) -> Arc<Session> {
+        self.incoming = started.incoming;
+        self.session = Some(started.session.clone());
+        started.session
+    }
+
     /// The same SOCKS server serves the seeding session under its own username.
     pub(super) fn seed_proxy_url(&self) -> String {
         self.socks.seed_proxy_url()
@@ -52,8 +68,26 @@ impl Running {
     }
 }
 
+/// librqbit's own listener for peers the front has checked (S6-9): loopback, TCP, a free port;
+/// peers elsewhere are told `port`, the front's.
+fn local_listener(port: u16) -> ListenerOptions {
+    ListenerOptions {
+        mode: ListenerMode::TcpOnly,
+        listen_addr: (Ipv4Addr::LOCALHOST, 0).into(),
+        enable_upnp_port_forwarding: false,
+        announce_port: Some(port),
+        ..ListenerOptions::default()
+    }
+}
+
 /// librqbit options. DHT (direct UDP, needed for magnets) is on unless a test turns it off.
-pub fn session_options(proxy_url: String, dir: &Path, dht: bool) -> SessionOptions {
+/// `incoming`: the port of the front; `None` = no listener.
+pub fn session_options(
+    proxy_url: String,
+    dir: &Path,
+    dht: bool,
+    incoming: Option<u16>,
+) -> SessionOptions {
     let dht = dht.then(|| DhtSessionConfig {
         bootstrap_addrs: None,
         port: None,
@@ -68,7 +102,7 @@ pub fn session_options(proxy_url: String, dir: &Path, dht: bool) -> SessionOptio
         persistence: Some(SessionPersistenceConfig::Json {
             folder: Some(dir.to_owned()),
         }),
-        listen: None,
+        listen: incoming.map(local_listener),
         connect: Some(ConnectionOptions {
             proxy_url: Some(proxy_url),
             ..ConnectionOptions::default()
@@ -171,13 +205,30 @@ impl Engine {
     /// The running session; SOCKS server + librqbit start on first use.
     pub(super) async fn torrent_session(self: &Arc<Self>) -> Result<Arc<Session>, AppError> {
         self.torrent_items_loaded().await;
-        let mut running = self.torrent.running.lock().await;
-        if let Some(running) = running.as_ref() {
-            return Ok(running.session.clone());
+        let mut slot = self.torrent.running.lock().await;
+        if let Some(session) = slot.as_ref().and_then(|r| r.session.clone()) {
+            return Ok(session);
         }
-        let started = self.start_torrent_session().await?;
-        let session = started.session.clone();
-        *running = Some(started);
+        let session = match slot.as_mut() {
+            Some(running) => {
+                let proxy_url = running.socks.proxy_url();
+                let started = self.start_missing_session(&proxy_url).await?;
+                self.reconcile_torrents(&started.session).await;
+                running.adopt(started)
+            }
+            None => {
+                let socks = self.start_socks().await?;
+                let started = self.start_missing_session(&socks.proxy_url()).await?;
+                let running = Running {
+                    socks,
+                    monitor: tokio::spawn(status::run_monitor(self.clone())),
+                    incoming: None,
+                    session: None,
+                };
+                slot.insert(running).adopt(started)
+            }
+        };
+        self.torrent.incoming.wake();
         Ok(session)
     }
 
@@ -190,10 +241,10 @@ impl Engine {
     /// The session only if it is already running (status ticks never start it).
     pub(super) async fn torrent_session_if_running(&self) -> Option<Arc<Session>> {
         let running = self.torrent.running.lock().await;
-        running.as_ref().map(|r| r.session.clone())
+        running.as_ref().and_then(|r| r.session.clone())
     }
 
-    async fn start_torrent_session(self: &Arc<Self>) -> Result<Running, EngineError> {
+    async fn start_socks(self: &Arc<Self>) -> Result<SocksServer, EngineError> {
         let config = SocksConfig {
             dialer: self.dialer.clone(),
             policy: Arc::new(EnginePolicy {
@@ -201,20 +252,27 @@ impl Engine {
             }),
             tunnels: self.socks.tunnels.clone(),
         };
-        let socks = SocksServer::start(config).await?;
+        SocksServer::start(config).await
+    }
+
+    /// One try, for incoming peers on the front's port `incoming` or outgoing-only.
+    pub(super) async fn start_session(
+        &self,
+        proxy_url: &str,
+        incoming: Option<u16>,
+    ) -> Result<Started, EngineError> {
+        #[cfg(any(test, feature = "testkit"))]
+        if incoming.is_some() && self.torrent.incoming.fail_starts.load(Ordering::Relaxed) {
+            return Err(EngineError::Internal("start failed by a test"));
+        }
         let dir = self.store.dir().join(TORRENTS_DIR);
         let dht = self.torrent.dht.load(Ordering::Relaxed);
-        let opts = session_options(socks.proxy_url(), &dir, dht);
+        let opts = session_options(proxy_url.to_owned(), &dir, dht, incoming);
         // The error text can contain the proxy URL with its password: never log or forward it.
         let session = Session::new_with_opts(dir, opts)
             .await
             .map_err(|_| EngineError::Internal("torrent session start failed"))?;
-        let monitor = tokio::spawn(status::run_monitor(self.clone()));
-        Ok(Running {
-            session,
-            socks,
-            monitor,
-        })
+        Ok(Started { session, incoming })
     }
 
     /// Loads torrent items from the store once.
@@ -242,7 +300,7 @@ impl Engine {
     }
 
     /// Re-applies each saved state to librqbit (its own pause flags may differ after a quit).
-    async fn reconcile_torrents(&self, session: &Arc<Session>) {
+    pub(super) async fn reconcile_torrents(&self, session: &Arc<Session>) {
         let wanted: Vec<(String, bool)> = self
             .torrent
             .items()
@@ -279,6 +337,7 @@ pub(crate) async fn resume_at_launch(engine: Arc<Engine>) {
     if engine.torrent.items().is_empty() {
         return;
     }
+    let _swap = engine.torrent.swap.read().await;
     match engine.torrent_session().await {
         Ok(session) => {
             engine.release_finished_at_launch(&session).await;
@@ -296,7 +355,7 @@ mod tests {
     fn librqbit_uses_the_proxy_and_never_listens() {
         let url = "socks5://sb:00112233445566778899aabbccddeeff@127.0.0.1:40000".to_owned();
         let dir = Path::new("/data/torrents");
-        let opts = session_options(url.clone(), dir, true);
+        let opts = session_options(url.clone(), dir, true, None);
         let connect = opts.connect.as_ref().unwrap();
         assert_eq!(connect.proxy_url.as_deref(), Some(url.as_str()));
         assert!(opts.listen.is_none(), "no listen port, so no UPnP");
@@ -304,6 +363,14 @@ mod tests {
         let dht = opts.dht.as_ref().unwrap();
         let dht_file = dht.persistence.as_ref().unwrap().config_filename.clone();
         assert_eq!(dht_file, Some(dir.join(DHT_FILE)));
-        assert!(session_options(url, dir, false).dht.is_none());
+        assert!(session_options(url.clone(), dir, false, None).dht.is_none());
+
+        let listen = session_options(url, dir, false, Some(20_001))
+            .listen
+            .unwrap();
+        assert!(matches!(listen.mode, ListenerMode::TcpOnly));
+        assert_eq!(listen.listen_addr, (Ipv4Addr::LOCALHOST, 0).into());
+        assert_eq!(listen.announce_port, Some(20_001));
+        assert!(!listen.enable_upnp_port_forwarding);
     }
 }

@@ -7,26 +7,28 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use hyper::header::HeaderValue;
 use sb_core::api::{
-    AppError, ChannelId, DownloadId, DownloadNotice, DownloadState, ErrorCode, SingleChannelReason,
+    AppError, ChannelId, DownloadId, DownloadNotice, DownloadState, ErrorCode, MirrorSkipReason,
+    SingleChannelReason,
 };
 use sb_core::ranges::RangeSet;
-use sb_core::resume::{ResumeDecision, decide, restore_done};
+use sb_core::resume::{ResumeDecision, contradicts, decide, restore_done};
 use sb_core::segment::Planner;
 use url::Url;
 
+use super::addrs::spread_addrs;
 use super::ctx::RequestCtx;
+use super::endpoints::{Endpoints, Source, SourceKind};
 use super::file::{create_part, finish, open_part};
 use super::probe::{Probed, probe};
-use super::shared::JobShared;
+use super::shared::{JobShared, SpeedOpts};
 use super::supervise::{TransferEnd, supervise};
 use super::{Slot, desired_channels, run_blocking};
 use crate::engine::{Engine, now_ms};
 use crate::error::EngineError;
-use crate::net::lock;
+use crate::net::{client_for, lock};
 use crate::platform::FileId;
-use crate::store::{DownloadRecord, ValidatorsRecord};
+use crate::store::DownloadRecord;
 
 /// Re-validations per run (a 200, redirect or wrong Content-Range mid-transfer) before giving up.
 const MAX_REVALIDATIONS: usize = 2;
@@ -85,7 +87,7 @@ async fn start(run: &Run) -> Result<(Arc<JobShared>, Vec<ChannelId>), EngineErro
     let channel = first_channel(&run.engine, &rec.channel_ids).await?;
     let url = Url::parse(&rec.url).map_err(|_| ErrorCode::InvalidUrl)?;
     let ctx = RequestCtx::start(run.engine.http.ctx(&run.id));
-    let probed = probe(&run.engine, &url, channel, ctx).await?;
+    let probed = probe(&run.engine, &url, channel.clone(), ctx).await?;
     let (file, plan) = open_file(run, &rec, &probed).await?;
     let (planner, changed) = match plan {
         Plan::Sequential => (None, false),
@@ -94,14 +96,46 @@ async fn start(run: &Run) -> Result<(Arc<JobShared>, Vec<ChannelId>), EngineErro
     };
     let size = probed.size.unwrap_or(0);
     let planner = planner.map(|done| Planner::resume(size, MIN_SEGMENT, done));
-    let mut job = JobShared::new(file, probed.final_url.clone(), probed.size, planner);
-    job.if_range = if_range(&probed.validators);
-    job.ctx = probed.ctx.clone();
+    let opts = speed_opts(&run.engine);
+    let addrs = if opts.spread && planner.is_some() {
+        spread_addrs(&client_for(run.engine.dialer(), channel), &probed.final_url).await
+    } else {
+        Vec::new()
+    };
+    let endpoints = Endpoints::new(Source::new(SourceKind::Main, &probed), &addrs);
+    let mut job = JobShared::new(file, endpoints, probed.size, planner);
     job.gates = run.engine.rate_gates();
     job.ledger = run.engine.ledger.clone();
+    job.download_id = run.id.clone();
+    job.opts = opts;
     let job = Arc::new(job);
     record_start(run, &probed, &job, changed).await?;
     Ok((job, rec.channel_ids))
+}
+
+fn speed_opts(engine: &Engine) -> SpeedOpts {
+    let settings = engine.settings();
+    SpeedOpts {
+        spread: settings.spread_over_servers,
+        auto_tune: settings.auto_tune_connections,
+        mirrors: settings.use_mirrors,
+    }
+}
+
+/// Why this run uses no mirror at all; `None` = each one is checked.
+fn mirrors_unused(job: &JobShared) -> Option<MirrorSkipReason> {
+    if !job.opts.mirrors {
+        return Some(MirrorSkipReason::Off);
+    }
+    (!job.is_ranged()).then_some(MirrorSkipReason::SingleStream)
+}
+
+/// The main file differs from the recorded one, also when nothing was saved yet: the mirrors may
+/// still hold the old one.
+fn main_differs(rec: &DownloadRecord, now: &Probed) -> bool {
+    let resized = matches!((rec.size_bytes, now.size), (Some(old), Some(new)) if old != new);
+    let saved = rec.validators.to_validators(None);
+    resized || contradicts(&saved, &now.validators.to_validators(None))
 }
 
 /// The first channel the item may use; waits up to one health round (interval + timeout), since
@@ -164,17 +198,6 @@ async fn open_file(
     .await
 }
 
-/// `If-Range` needs a strong ETag; otherwise Last-Modified.
-fn if_range(validators: &ValidatorsRecord) -> Option<HeaderValue> {
-    let strong = validators
-        .etag
-        .as_deref()
-        .filter(|e| !e.trim().starts_with("W/"));
-    strong
-        .or(validators.last_modified.as_deref())
-        .and_then(|v| HeaderValue::from_str(v).ok())
-}
-
 async fn record_start(
     run: &Run,
     probed: &Probed,
@@ -188,6 +211,10 @@ async fn record_start(
     };
     let done = job.flush().await?;
     run.engine.queue.update(&run.id, |r| {
+        if changed || main_differs(r, probed) {
+            r.reset_mirrors(Some(MirrorSkipReason::Changed));
+        }
+        r.reset_mirrors(mirrors_unused(job));
         r.final_url = Some(probed.final_url.to_string());
         r.size_bytes = probed.size;
         r.validators = probed.validators.clone();

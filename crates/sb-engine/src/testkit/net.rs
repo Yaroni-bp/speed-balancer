@@ -1,16 +1,17 @@
 //! Loopback `NetPlatform`: channels are 127.0.0.N source addresses, with scripted adapter changes,
 //! default route, VPN flag and sparse-file marks.
 
+use std::collections::HashMap;
 use std::fs::File;
 use std::io;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use sb_core::api::ChannelId;
 use sb_core::channel::AdapterInfo;
 use sb_core::netplan::IpFamily;
-use socket2::Socket;
+use socket2::{Domain, Protocol, Socket, Type};
 use tokio::sync::mpsc;
 
 use super::ledger::Ledger;
@@ -22,6 +23,7 @@ const IF_TYPE_TUNNEL: u32 = 131;
 const VPN_ID: &str = "{00000000-0000-4000-8000-0000000000ff}";
 const VPN_INDEX: u32 = 255;
 const WATCH_CAPACITY: usize = 16;
+const LISTEN_BACKLOG: i32 = 128;
 
 #[derive(Debug, Clone)]
 struct FakeChannel {
@@ -40,6 +42,8 @@ pub struct FakeNet {
     sparse_marks: AtomicUsize,
     allow_loopback: AtomicBool,
     vpn: Mutex<bool>,
+    hosts: Mutex<HashMap<String, Vec<IpAddr>>>,
+    dialed: Mutex<Vec<SocketAddr>>,
 }
 
 impl FakeNet {
@@ -52,6 +56,8 @@ impl FakeNet {
             sparse_marks: AtomicUsize::new(0),
             allow_loopback: AtomicBool::new(true),
             vpn: Mutex::new(false),
+            hosts: Mutex::default(),
+            dialed: Mutex::default(),
         }
     }
 
@@ -126,6 +132,16 @@ impl FakeNet {
     /// Turns the loopback exemption off, so the production destination rule applies.
     pub fn set_allow_loopback(&self, allow: bool) {
         self.allow_loopback.store(allow, Ordering::Relaxed);
+    }
+
+    /// Resolves `host` to these addresses instead of asking the system.
+    pub fn set_host(&self, host: &str, ips: &[IpAddr]) {
+        lock(&self.hosts).insert(host.to_owned(), ips.to_vec());
+    }
+
+    /// TCP connects so far to `ip`, whether or not they succeeded.
+    pub fn dials_to(&self, ip: IpAddr) -> usize {
+        lock(&self.dialed).iter().filter(|a| a.ip() == ip).count()
     }
 
     /// Brings a VPN tunnel adapter up or down (never a channel; sets `vpnActive`).
@@ -205,6 +221,21 @@ impl NetPlatform for FakeNet {
         socket.bind(&SocketAddr::new(src, 0).into())
     }
 
+    /// Loopback by design; only the channel's own address. Unix needs the reuse flag to bind a port
+    /// with connections in TIME_WAIT; two listeners still conflict there.
+    fn listen(&self, channel: &ChannelId, addr: SocketAddrV4) -> io::Result<TcpListener> {
+        let own = IpAddr::V4(*addr.ip());
+        if self.source_ip(channel) != Some(own) || !self.ledger.is_up(own) {
+            return Err(io::ErrorKind::AddrNotAvailable.into());
+        }
+        let socket = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP))?;
+        #[cfg(unix)]
+        socket.set_reuse_address(true)?;
+        socket.bind(&addr.into())?;
+        socket.listen(LISTEN_BACKLOG)?;
+        Ok(socket.into())
+    }
+
     fn counters(&self, channel: &ChannelId) -> Option<Counters> {
         self.ledger.counters(self.source_ip(channel)?)
     }
@@ -242,5 +273,13 @@ impl NetPlatform for FakeNet {
 
     fn allow_loopback(&self) -> bool {
         self.allow_loopback.load(Ordering::Relaxed)
+    }
+
+    fn host_addrs(&self, host: &str) -> Option<Vec<IpAddr>> {
+        lock(&self.hosts).get(host).cloned()
+    }
+
+    fn dialing(&self, addr: SocketAddr) {
+        lock(&self.dialed).push(addr);
     }
 }

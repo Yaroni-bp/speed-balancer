@@ -91,7 +91,10 @@ mod smoke {
             .await
             .map_err(|e| format!("probe: {e:?}"))?;
         let req = DownloadAddReq {
-            source: AddSource::Http { token: probe.token },
+            source: AddSource::Http {
+                token: probe.token,
+                mirrors: None,
+            },
             save_dir: save.path().to_string_lossy().into_owned(),
             channel_ids: kit.channel_ids(),
         };

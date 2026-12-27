@@ -145,6 +145,7 @@ impl Engine {
         hash: &str,
         run: bool,
     ) -> Result<(), AppError> {
+        let _swap = self.torrent.swap.read().await;
         let session = self.torrent_session().await?;
         run_torrent(&session, hash, run).await
     }

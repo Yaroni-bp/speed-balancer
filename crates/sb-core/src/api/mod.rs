@@ -10,6 +10,7 @@ mod exclusion;
 mod integration;
 mod req;
 mod settings;
+mod torrent_incoming;
 mod usage;
 
 pub use add::*;
@@ -22,6 +23,7 @@ pub use exclusion::*;
 pub use integration::*;
 pub use req::*;
 pub use settings::*;
+pub use torrent_incoming::*;
 pub use usage::*;
 
 /// Event names of the `Events` map (core -> UI).
@@ -38,4 +40,5 @@ pub mod events {
     pub const BROWSER_CHANGED: &str = "browser:changed";
     pub const APP_HANDOFF: &str = "app:handoff";
     pub const APP_HANDOFF_EXPIRED: &str = "app:handoff-expired";
+    pub const TORRENT_INCOMING_CHANGED: &str = "torrentIncoming:changed";
 }

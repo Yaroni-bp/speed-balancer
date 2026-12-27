@@ -107,7 +107,10 @@ pub async fn add(
 ) -> DownloadSummary {
     let probe = engine.link_probe(probe_req(url.to_string())).await.unwrap();
     let req = DownloadAddReq {
-        source: AddSource::Http { token: probe.token },
+        source: AddSource::Http {
+            token: probe.token,
+            mirrors: None,
+        },
         save_dir: save_dir.to_string_lossy().into_owned(),
         channel_ids: kit.channel_ids(),
     };

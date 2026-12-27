@@ -60,6 +60,12 @@ impl Core {
         self.mode == SessionMode::SystemWide && self.is_running()
     }
 
+    /// System-wide is anything but off, or its leftovers wait for Restore: no incoming peers (FR-078).
+    pub(super) fn blocks_incoming(&self) -> bool {
+        let system = self.mode == SessionMode::SystemWide && self.phase != Phase::Off;
+        system || self.restore_needed
+    }
+
     pub(super) fn busy(&self) -> bool {
         matches!(self.phase, Phase::Starting | Phase::Stopping)
     }

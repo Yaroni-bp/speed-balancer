@@ -1,4 +1,4 @@
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -35,6 +35,17 @@ impl Dialer {
         false
     }
 
+    /// Addresses the testkit gives a host name; `None` = ask the system resolver.
+    #[cfg(any(test, feature = "testkit"))]
+    pub(crate) fn host_override(&self, host: &str) -> Option<Vec<IpAddr>> {
+        self.platform.host_addrs(host)
+    }
+
+    #[cfg(not(any(test, feature = "testkit")))]
+    pub(crate) fn host_override(&self, _host: &str) -> Option<Vec<IpAddr>> {
+        None
+    }
+
     /// Socket → platform bind to the channel → connect. A bind failure is `BindFailed` (channel skipped).
     pub async fn connect(
         &self,
@@ -52,6 +63,8 @@ impl Dialer {
             .map_err(|_| EngineError::BindFailed)?;
         socket.set_nonblocking(true)?;
         let socket = TcpSocket::from_std_stream(socket.into());
+        #[cfg(any(test, feature = "testkit"))]
+        self.platform.dialing(addr);
         match tokio::time::timeout(CONNECT_TIMEOUT, socket.connect(addr)).await {
             Ok(Ok(stream)) => Ok(stream),
             _ => Err(ErrorCode::ConnectFailed.into()),

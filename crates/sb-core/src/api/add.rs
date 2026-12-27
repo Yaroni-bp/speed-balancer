@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{
     Autostart, BrowserIntegration, CategoryId, Channel, DownloadSummary, HandoffOffer,
-    ScheduleStatus, Session, Settings,
+    ScheduleStatus, Session, Settings, TorrentIncoming,
 };
 
 /// UUID v4 for a probed link or an inspected torrent; valid for 10 minutes.
@@ -66,6 +66,9 @@ pub enum TorrentSource {
 pub enum AddSource {
     Http {
         token: SourceToken,
+        /// 0..5 http/https links to the same file (FR-077).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mirrors: Option<Vec<String>>,
     },
     Torrent {
         token: SourceToken,
@@ -109,4 +112,5 @@ pub struct Bootstrap {
     pub browser: BrowserIntegration,
     /// Handoffs that arrived before the UI listened, oldest first.
     pub handoffs: Vec<HandoffOffer>,
+    pub torrent_incoming: TorrentIncoming,
 }

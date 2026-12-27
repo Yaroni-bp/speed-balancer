@@ -105,7 +105,10 @@ async fn add_all(
     let url = kit.server.file_url().to_string();
     let token = engine.link_probe(probe_req(url)).await.unwrap().token;
     let req = DownloadAddReq {
-        source: AddSource::Http { token },
+        source: AddSource::Http {
+            token,
+            mirrors: None,
+        },
         save_dir: save.to_string_lossy().into_owned(),
         channel_ids,
     };

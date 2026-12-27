@@ -331,3 +331,20 @@ fn files_over_4_gib_plan_and_finish() {
     assert!(p.is_finished());
     assert_eq!(p.done().total(), size);
 }
+
+#[test]
+fn more_than_256_ranges_keep_the_longest_in_ascending_order() {
+    // Every tenth range is short; the ties among the long ones go to the lower start.
+    let all: Vec<ByteRange> = (0..300)
+        .map(|i| [i * 100, i * 100 + if i % 10 == 0 { 5 } else { 50 }])
+        .collect();
+    let expected: Vec<ByteRange> = all
+        .iter()
+        .filter(|[start, end]| end - start == 50)
+        .take(256)
+        .copied()
+        .collect();
+    assert_eq!(expected.len(), 256);
+    assert_eq!(longest_ranges(all.clone()), expected);
+    assert_eq!(longest_ranges(all[..256].to_vec()), all[..256]);
+}

@@ -1,5 +1,5 @@
 import type { DownloadDetails, DownloadFocusLive, DownloadLive, DownloadSummary } from "@contracts";
-import { FolderOpen, Info, Split } from "lucide-react";
+import { FolderOpen, Info } from "lucide-react";
 import { finishedWhen, ratioText } from "@/features/downloads/model";
 import type { ChannelInfo } from "@/features/downloads/RowMeta";
 import type { DownloadActions } from "@/features/downloads/use-download-actions";
@@ -14,6 +14,7 @@ import {
   CopyButton,
   DASH,
   KeyValue,
+  NOTE_ICON,
   Note,
   Section,
   TABLE,
@@ -24,7 +25,6 @@ import {
   Truncated,
 } from "./parts";
 
-const NOTE_ICON = "mt-0.5 size-3.5 shrink-0 text-text-2";
 const PERCENT = 100;
 
 interface GeneralProps {
@@ -137,51 +137,6 @@ interface FocusProps {
   d: DownloadSummary;
   focus: DownloadFocusLive | null;
   channels: ReadonlyMap<string, ChannelInfo>;
-  hasChannels: boolean;
-}
-
-/** HTTP Частини: per-channel done / active segments + what is left; the single-channel reason replaces them. */
-export function SegmentsSection({ d, focus, channels, hasChannels }: FocusProps) {
-  const { t } = useT();
-  // Nothing assigned yet: the Канали section already says so.
-  if (!hasChannels) return null;
-  if (d.singleChannelReason) {
-    const key = d.singleChannelReason === "noRanges" ? "dl.single.noRanges" : "dl.single.unknownSize";
-    return (
-      <Section title={t("drawer.segments")}>
-        <Note icon={<Split {...ICON} className={NOTE_ICON} />}>{t(key)}</Note>
-      </Section>
-    );
-  }
-  const segments = focus?.segments;
-  if (!segments) return null;
-  return (
-    <Section title={t("drawer.segments")}>
-      <table className={TABLE}>
-        <thead>
-          <tr>
-            <th className={TH}>{t("col.channel")}</th>
-            <th className={TH_NUM}>{t("drawer.segments.done")}</th>
-            <th className={TH_NUM}>{t("drawer.segments.active")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {segments.perChannel.map((c) => (
-            <tr key={c.id}>
-              <td className={TD}>
-                <ChannelCell id={c.id} channels={channels} />
-              </td>
-              <td className={TD_NUM}>{c.done}</td>
-              <td className={TD_NUM}>{c.active}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="tabular m-0 my-2 text-[12.5px] text-text-2">
-        {t("drawer.segments.left", { n: segments.remaining })}
-      </p>
-    </Section>
-  );
 }
 
 function PeerStats({ d, live }: Pick<LiveProps, "d" | "live">) {
@@ -207,7 +162,7 @@ function PeerStats({ d, live }: Pick<LiveProps, "d" | "live">) {
 }
 
 /** Torrent Піри: seeds / uploaded / ratio, peers per channel when the core can tell, and the order fact (FR-029). */
-export function PeersSection({ d, live, focus, channels }: Omit<FocusProps, "hasChannels"> & LiveProps) {
+export function PeersSection({ d, live, focus, channels }: FocusProps & LiveProps) {
   const { t } = useT();
   const perChannel = focus?.peersByChannel;
   return (

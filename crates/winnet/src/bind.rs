@@ -2,14 +2,18 @@
 //! Call before `connect`. Non-blocking (a setsockopt and a bind), safe to call on the runtime.
 
 use std::io;
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, SocketAddr, SocketAddrV4, TcpListener};
 use std::os::windows::io::AsRawSocket;
 
 use sb_core::netplan::IpFamily;
-use socket2::Socket;
+use socket2::{Domain, Protocol, Socket, Type};
 use windows_sys::Win32::Networking::WinSock::{
-    IP_UNICAST_IF, IPPROTO_IP, IPPROTO_IPV6, IPV6_UNICAST_IF, SOCKET, SOCKET_ERROR, setsockopt,
+    IP_UNICAST_IF, IPPROTO_IP, IPPROTO_IPV6, IPV6_UNICAST_IF, SO_EXCLUSIVEADDRUSE, SOCKET,
+    SOCKET_ERROR, SOL_SOCKET, setsockopt,
 };
+
+const LISTEN_BACKLOG: i32 = 128;
+const ENABLED: u32 = 1;
 
 /// Forces the egress interface of `socket` to `if_index` (the adapter's index for `family`, see
 /// `Adapter::index_for`) and, with `source`, binds that local address (port 0).
@@ -30,6 +34,21 @@ pub fn bind_to(
     Ok(())
 }
 
+/// Listener on one adapter address, pinned to that adapter. No other program can share the port
+/// (SO_EXCLUSIVEADDRUSE); the unspecified address and loopback are refused.
+pub fn listen_on(if_index: u32, addr: SocketAddrV4) -> io::Result<TcpListener> {
+    let ip = addr.ip();
+    if if_index == 0 || ip.is_unspecified() || ip.is_loopback() {
+        return Err(io::Error::from(io::ErrorKind::InvalidInput));
+    }
+    let socket = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP))?;
+    set_option(&socket, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, ENABLED)?;
+    set_unicast_if(&socket, if_index, IpFamily::Ipv4)?;
+    socket.bind(&addr.into())?;
+    socket.listen(LISTEN_BACKLOG)?;
+    Ok(socket.into())
+}
+
 fn ip_family(ip: IpAddr) -> IpFamily {
     match ip {
         IpAddr::V4(_) => IpFamily::Ipv4,
@@ -43,6 +62,10 @@ fn set_unicast_if(socket: &Socket, if_index: u32, family: IpFamily) -> io::Resul
         IpFamily::Ipv4 => (IPPROTO_IP, IP_UNICAST_IF, if_index.to_be()),
         IpFamily::Ipv6 => (IPPROTO_IPV6, IPV6_UNICAST_IF, if_index),
     };
+    set_option(socket, level, name, value)
+}
+
+fn set_option(socket: &Socket, level: i32, name: i32, value: u32) -> io::Result<()> {
     let raw = SOCKET::try_from(socket.as_raw_socket())
         .map_err(|_| io::Error::from(io::ErrorKind::InvalidInput))?;
     // SAFETY: `raw` is the live socket owned by `socket`; optval points to a 4-byte DWORD.

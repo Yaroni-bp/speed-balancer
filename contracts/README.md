@@ -27,6 +27,20 @@ Fixture -> Rust type (for the drift test; v4 = **18 fixtures**): `bootstrap.json
 `usage-history-empty.json` UsageHistory.
 
 ## Changelog
+- v4.3 (iteration 6, FR-078; ARCHITECTURE §18.9). **New required fields** (drift test red until the sb-core mirror T097):
+  `Settings.torrentIncoming` (default false), `Bootstrap.torrentIncoming` (`TorrentIncoming {state, port}`,
+  `TorrentIncomingState`). New event `torrentIncoming:changed`. No new command or error code. Fixtures: `bootstrap.json`
+  only (switch off, state `off`, port `null`). Still 18 fixtures. `socks5-internal.md`: incoming peers do not use the proxy.
+- v4.2 (iteration 6, FR-074..077; ARCHITECTURE §18). **New required fields** (drift test red until the sb-core mirror
+  T092): `Settings.{spreadOverServers, autoTuneConnections, useMirrors}` (default false), `DownloadSummary.mirrors`
+  (`MirrorStatus {host, skip}`, `MirrorSkipReason`; `[]` = none). Optional: `AddSource` http `mirrors` (<= 5 links); doc
+  type `MirrorReject` for `invalid_input` params. No new command, event or error code. Fixtures: `bootstrap.json` only
+  (`useMirrors: true` and one item with two mirrors, for the preview). Still 18 fixtures.
+- v4.1 (iteration 5, FR-072/073; ARCHITECTURE §17). **New required fields** (drift test red until the sb-core mirror
+  T088): `Settings.connectionsPerChannel` (1..16, default 8), `SegmentCounts.{doneRanges, activeParts}`,
+  `DownloadDetails.doneRanges` (`null` for torrents and single-stream items); types `ByteRange`, `ActivePart`. No new
+  command, event or error code. Fixtures: `bootstrap.json` (setting), `download-details.json` (`doneRanges: null`),
+  `stats-tick.json` (the focused HTTP item now runs: live entry + parts). Still 18 fixtures.
 - v4 (CR-2, iteration 4; ARCHITECTURE §16.5–16.7, D33–D36; T065 on held branch `cr-i4`). **New required fields**
   (drift test and Rust literals red until the sb-core mirror T067 + frontend T068 land together — PLAN MERGE GATE):
   - L10 statistics: types `StatsRange` (`"7d" | "30d" | "12m"`), `UsageHistory {range, channels, buckets, totals}`,

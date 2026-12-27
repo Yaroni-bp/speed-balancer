@@ -74,20 +74,60 @@ impl ChannelClient {
         &self.channel
     }
 
-    /// Opens a connection to the URL's origin.
+    /// Opens a connection to the URL's origin: the first resolved address that accepts TCP. A failed
+    /// bind ends it at once.
     pub async fn connect(&self, url: &Url) -> Result<Conn, EngineError> {
         let origin = Origin::of(url)?;
-        let tcp = self.dial(&origin).await?;
-        let sender = if origin.https {
-            let name = server_name(&origin.host)?;
-            let tls = TlsConnector::from(client_config()?)
-                .connect(name, tcp)
-                .await?;
-            handshake(tls).await?
-        } else {
-            handshake(tcp).await?
-        };
-        Ok(Conn { origin, sender })
+        let mut last = EngineError::Code(ErrorCode::ConnectFailed);
+        for addr in self.resolve(&origin).await? {
+            match self.dial(addr).await {
+                Ok(tcp) => return secure(origin, tcp, addr).await,
+                Err(EngineError::BindFailed) => return Err(EngineError::BindFailed),
+                Err(e) => last = e,
+            }
+        }
+        Err(last)
+    }
+
+    /// `connect` without the `skip` addresses. A failed bind (one IP family may be missing on the
+    /// channel) is reported only when no other address failed otherwise.
+    pub(crate) async fn connect_except(
+        &self,
+        url: &Url,
+        skip: &[SocketAddr],
+    ) -> Result<Conn, EngineError> {
+        let origin = Origin::of(url)?;
+        let mut last = None;
+        for addr in self.resolve(&origin).await? {
+            if skip.contains(&addr) {
+                continue;
+            }
+            match self.dial(addr).await {
+                Ok(tcp) => return secure(origin, tcp, addr).await,
+                Err(EngineError::BindFailed) => last = last.or(Some(EngineError::BindFailed)),
+                Err(e) => last = Some(e),
+            }
+        }
+        Err(last.unwrap_or(ErrorCode::ConnectFailed.into()))
+    }
+
+    /// Opens a connection to one resolved address; `Host` and SNI still come from the URL.
+    pub(crate) async fn connect_to(
+        &self,
+        url: &Url,
+        addr: SocketAddr,
+    ) -> Result<Conn, EngineError> {
+        let origin = Origin::of(url)?;
+        let tcp = self.dial(addr).await?;
+        secure(origin, tcp, addr).await
+    }
+
+    /// The addresses of the URL's host that pass the destination rule, in resolver order.
+    pub(crate) async fn resolve_safe(&self, url: &Url) -> Result<Vec<SocketAddr>, EngineError> {
+        let mut addrs = self.resolve(&Origin::of(url)?).await?;
+        let loopback_ok = self.dialer.allows_loopback();
+        addrs.retain(|addr| check_target(*addr, loopback_ok).is_ok());
+        Ok(addrs)
     }
 
     /// One-shot GET on a fresh connection.
@@ -99,23 +139,30 @@ impl ChannelClient {
         self.connect(url).await?.get(url, headers).await
     }
 
-    /// Tries each resolved address that passes the destination rule; the first that connects wins.
     /// Checked after DNS on every connection, so redirects and DNS rebinding can't reach local hosts.
-    async fn dial(&self, origin: &Origin) -> Result<TcpStream, EngineError> {
-        let mut last = EngineError::Code(ErrorCode::ConnectFailed);
-        let loopback_ok = self.dialer.allows_loopback();
-        for addr in resolve(origin).await? {
-            if let Err(e) = check_target(addr, loopback_ok) {
-                last = e;
-                continue;
-            }
-            match self.dialer.connect(&self.channel, addr).await {
-                Ok(stream) => return Ok(stream),
-                Err(EngineError::BindFailed) => return Err(EngineError::BindFailed),
-                Err(e) => last = e,
-            }
+    async fn dial(&self, addr: SocketAddr) -> Result<TcpStream, EngineError> {
+        check_target(addr, self.dialer.allows_loopback())?;
+        self.dialer.connect(&self.channel, addr).await
+    }
+
+    async fn resolve(&self, origin: &Origin) -> Result<Vec<SocketAddr>, EngineError> {
+        let at_port = |ip| SocketAddr::new(ip, origin.port);
+        let name = match &origin.host {
+            Host::Ipv4(ip) => return Ok(vec![at_port(IpAddr::V4(*ip))]),
+            Host::Ipv6(ip) => return Ok(vec![at_port(IpAddr::V6(*ip))]),
+            Host::Domain(name) => name.as_str(),
+        };
+        if let Some(ips) = self.dialer.host_override(name) {
+            return Ok(ips.into_iter().map(at_port).collect());
         }
-        Err(last)
+        let found = tokio::net::lookup_host((name, origin.port))
+            .await
+            .map_err(|_| ErrorCode::DnsFailed)?;
+        let addrs: Vec<SocketAddr> = found.collect();
+        if addrs.is_empty() {
+            return Err(ErrorCode::DnsFailed.into());
+        }
+        Ok(addrs)
     }
 }
 
@@ -137,23 +184,22 @@ fn is_loopback(ip: IpAddr) -> bool {
     }
 }
 
-async fn resolve(origin: &Origin) -> Result<Vec<SocketAddr>, EngineError> {
-    let ip = match &origin.host {
-        Host::Ipv4(ip) => IpAddr::V4(*ip),
-        Host::Ipv6(ip) => IpAddr::V6(*ip),
-        Host::Domain(name) => {
-            let found = tokio::net::lookup_host((name.as_str(), origin.port))
-                .await
-                .map_err(|_| ErrorCode::DnsFailed)?;
-            let addrs: Vec<SocketAddr> = found.collect();
-            return if addrs.is_empty() {
-                Err(ErrorCode::DnsFailed.into())
-            } else {
-                Ok(addrs)
-            };
-        }
+/// TLS when the origin asks for it, then the HTTP handshake.
+async fn secure(origin: Origin, tcp: TcpStream, addr: SocketAddr) -> Result<Conn, EngineError> {
+    let sender = if origin.https {
+        let name = server_name(&origin.host)?;
+        let tls = TlsConnector::from(client_config()?)
+            .connect(name, tcp)
+            .await?;
+        handshake(tls).await?
+    } else {
+        handshake(tcp).await?
     };
-    Ok(vec![SocketAddr::new(ip, origin.port)])
+    Ok(Conn {
+        origin,
+        addr,
+        sender,
+    })
 }
 
 fn server_name(host: &Host<String>) -> Result<ServerName<'static>, EngineError> {
@@ -182,10 +228,16 @@ where
 /// One keep-alive HTTP/1.1 connection over a channel.
 pub struct Conn {
     origin: Origin,
+    addr: SocketAddr,
     sender: SendRequest<Empty<Bytes>>,
 }
 
 impl Conn {
+    /// The server address it was opened to.
+    pub(crate) fn addr(&self) -> SocketAddr {
+        self.addr
+    }
+
     /// Whether `url` can go over this connection (same scheme, host and port).
     pub fn serves(&self, url: &Url) -> bool {
         Origin::of(url).is_ok_and(|o| o == self.origin)

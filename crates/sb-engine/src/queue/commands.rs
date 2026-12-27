@@ -7,6 +7,7 @@ use sb_core::api::{
     AddSource, AppError, DownloadAddReq, DownloadIdReq, DownloadOpenReq, DownloadRemoveReq,
     DownloadState, DownloadSummary, ErrorCode, OpenTarget,
 };
+use sb_core::input::check_mirrors;
 
 use super::record::new_http_record;
 use super::{is_running, set_state, summary};
@@ -67,18 +68,20 @@ impl Engine {
         req: DownloadAddReq,
     ) -> Result<DownloadSummary, AppError> {
         self.queue.wait_loaded().await;
-        let token = match &req.source {
-            AddSource::Http { token } => token,
+        let (token, links) = match &req.source {
+            AddSource::Http { token, mirrors } => (token, mirrors.as_deref().unwrap_or_default()),
             AddSource::Torrent { .. } => return self.torrent_kicked(self.torrent_add(&req).await),
         };
         let probed = self.http.probe(token).ok_or(ErrorCode::NotFound)?;
         self.check_channel_ids(&req.channel_ids)?;
+        let mirrors = check_mirrors(&probed.url, links)?;
         let dir = check_save_dir(&req.save_dir).await?;
         let taken = self.reserved_names(&req.save_dir).await;
         let wanted = probed.name.clone();
         let reserved = run_blocking(move || reserve_part(&dir, &wanted, &taken)).await?;
         let id = uuid_v4()?;
         let mut record = new_http_record(id.clone(), &probed, req, reserved);
+        record.set_mirrors(&mirrors);
         record.derive_category(&self.settings().categories);
         set_state(&mut record, self.queue_state(false));
         // The ctx moves into the item before its job can start; the offer ends (single-use id).

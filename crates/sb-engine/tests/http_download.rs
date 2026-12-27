@@ -115,6 +115,7 @@ fn record(id: &str, save_dir: &Path, part: &Path, named: (&str, DownloadState)) 
         start_now: false,
         from_browser: false,
         category: None,
+        mirrors: Vec::new(),
     }
 }
 

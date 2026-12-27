@@ -60,15 +60,19 @@ pub fn channel_split(transferring: usize, rates: &[(ChannelId, u64, u64)]) -> Ve
         .collect()
 }
 
-pub(super) fn summary(item: &Item) -> DownloadSummary {
+fn done_bytes(item: &Item) -> u64 {
     let r = &item.record;
-    let done_bytes = match r.state {
+    match r.state {
         DownloadState::Completed | DownloadState::Seeding => {
             r.size_bytes.unwrap_or(item.live.done_bytes)
         }
         DownloadState::Checking => item.live.checked_bytes,
         _ => item.live.done_bytes,
-    };
+    }
+}
+
+pub(super) fn summary(item: &Item) -> DownloadSummary {
+    let r = &item.record;
     let seed_pause = item
         .live
         .seed_pause
@@ -79,7 +83,7 @@ pub(super) fn summary(item: &Item) -> DownloadSummary {
         name: r.file_name.clone(),
         save_dir: r.save_dir.clone(),
         size_bytes: r.size_bytes,
-        done_bytes,
+        done_bytes: done_bytes(item),
         state: r.state,
         channel_ids: r.channel_ids.clone(),
         single_channel_reason: None,
@@ -100,6 +104,7 @@ pub(super) fn summary(item: &Item) -> DownloadSummary {
         start_now: r.start_now,
         from_browser: r.from_browser,
         category: r.category(),
+        mirrors: Vec::new(),
     }
 }
 
@@ -115,11 +120,11 @@ pub(super) async fn run_monitor(engine: Arc<Engine>) {
     let mut last_rx: HashMap<ChannelId, u64> = HashMap::new();
     loop {
         interval.tick().await;
-        let Some(session) = engine.torrent_session_if_running().await else {
-            continue;
-        };
+        let _swap = engine.torrent.swap.read().await;
         let rates = engine.channel_rates(&mut last_rx);
-        engine.torrent_tick(&session, &rates).await;
+        if let Some(session) = engine.torrent_session_if_running().await {
+            engine.torrent_tick(&session, &rates).await;
+        }
         engine.seed_tick().await;
     }
 }
@@ -141,6 +146,36 @@ impl Engine {
             .map(|(id, (bps, _))| (id.clone(), *bps))
             .collect();
         rates
+    }
+
+    /// The session is being replaced: downloading items keep their state, show 0 B/s and no peers,
+    /// and their no-peers clock starts again.
+    pub(super) fn torrents_idle(&self) {
+        let rates = Rates::new();
+        let tick = Tick {
+            transferring: 0,
+            rates: &rates,
+        };
+        let idle: Vec<DownloadLive> = self
+            .torrent
+            .items()
+            .values_mut()
+            .filter(|i| i.record.state == DownloadState::Downloading)
+            .map(|item| {
+                item.live.bps = 0;
+                item.live.eta_sec = None;
+                item.live.peers = 0;
+                item.live.seeds = 0;
+                item.live.looking = false;
+                item.live.last_peer = Some(Instant::now());
+                live_numbers(item, &tick)
+            })
+            .collect();
+        for live in idle {
+            let id = live.id.clone();
+            self.stats.report_download(live);
+            self.emit_torrent(&id);
+        }
     }
 
     async fn torrent_tick(self: &Arc<Self>, session: &Session, rates: &Rates) {

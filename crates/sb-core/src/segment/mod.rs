@@ -8,18 +8,31 @@ mod tail;
 #[cfg(test)]
 mod tests;
 
+use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::ops::Range;
 
-use crate::api::ChannelId;
+use crate::api::{ActivePart, ByteRange, ChannelId};
 use crate::ranges::RangeSet;
 
 /// Planned blocks per file; enough that every stream of several channels gets more than one.
 const TARGET_BLOCKS: u64 = 64;
 /// Largest block: a slow stream holds at most this much of the tail before a split or hedge.
 const MAX_BLOCK_BYTES: u64 = 8 * 1024 * 1024;
+/// Done ranges sent to the UI (tauri-ipc.ts `doneRanges`).
+const MAX_SENT_RANGES: usize = 256;
 
 pub type WorkId = u64;
+
+/// Ascending `ranges` cut to the longest ones, so missing bytes never look finished.
+pub fn longest_ranges(mut ranges: Vec<ByteRange>) -> Vec<ByteRange> {
+    if ranges.len() > MAX_SENT_RANGES {
+        ranges.sort_unstable_by_key(|&[start, end]| (Reverse(end.saturating_sub(start)), start));
+        ranges.truncate(MAX_SENT_RANGES);
+        ranges.sort_unstable();
+    }
+    ranges
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkKind {
@@ -51,6 +64,7 @@ pub enum Step {
 #[derive(Debug, Clone)]
 struct Attempt {
     channel: ChannelId,
+    start: u64,
     /// Next byte this stream will receive; it fetches sequentially.
     cursor: u64,
     /// Exclusive; lowered when the back half is split off.
@@ -124,6 +138,16 @@ impl Planner {
         self.active.get(&id).map(Attempt::remaining)
     }
 
+    /// The attempt as the drawer shows it; None once it is gone.
+    pub fn part(&self, id: WorkId) -> Option<ActivePart> {
+        self.active.get(&id).map(|a| ActivePart {
+            channel_id: a.channel.clone(),
+            start: a.start,
+            pos: a.cursor,
+            end: a.end,
+        })
+    }
+
     /// The attempt's stream ended. Anything it left unfetched returns to the queue. Returns the
     /// other attempts this made redundant (hedge losers); they are withdrawn and should be cancelled.
     pub fn complete(&mut self, id: WorkId) -> Vec<WorkId> {
@@ -166,6 +190,11 @@ impl Planner {
         self.done.covers(&(0..self.size))
     }
 
+    /// A stream asking now would get a queued range, not a split or hedge.
+    pub fn has_queued(&self) -> bool {
+        !self.unassigned().is_empty()
+    }
+
     /// Ranges nobody has and nobody is fetching.
     fn unassigned(&self) -> Vec<Range<u64>> {
         let mut covered = self.done.clone();
@@ -180,6 +209,7 @@ impl Planner {
         self.next_id += 1;
         let attempt = Attempt {
             channel: channel.clone(),
+            start: range.start,
             cursor: range.start,
             end: range.end,
         };

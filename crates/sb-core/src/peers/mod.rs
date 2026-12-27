@@ -1,6 +1,10 @@
 //! Torrent peer channel picker (FR-014/FR-015, contracts/socks5-internal.md §Channel choice).
 
+mod handshake;
+
 use std::collections::HashMap;
+
+pub use handshake::{HANDSHAKE_LEN, InfoHash, parse_handshake};
 
 use crate::api::{Channel, ChannelHealth, ChannelId};
 

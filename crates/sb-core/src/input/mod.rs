@@ -1,6 +1,7 @@
 //! Validation of everything the UI, argv or a second instance hands to the core (ARCHITECTURE §8).
 
 mod magnet;
+mod mirrors;
 mod path;
 #[cfg(test)]
 mod tests;
@@ -14,6 +15,7 @@ use crate::api::{AppError, ErrorCode, Incoming};
 use crate::redact::Redacted;
 
 pub use magnet::{MagnetLink, parse_magnet};
+pub use mirrors::{MAX_MIRRORS, check_mirrors};
 pub use path::{check_save_dir, check_torrent_path, is_local_abs_path};
 
 /// Longest accepted link, in bytes.

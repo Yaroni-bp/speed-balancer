@@ -46,6 +46,16 @@ fn same(saved: Option<&str>, now: Option<&str>, key: fn(&str) -> &str) -> bool {
     }
 }
 
+/// Whether an answer shows another file: a validator both sides have differs. A missing one proves
+/// nothing here, unlike in `decide`: a 206 may leave them out.
+pub fn contradicts(saved: &Validators, now: &Validators) -> bool {
+    let differs = |saved: &Option<String>, now: &Option<String>, key: fn(&str) -> &str| {
+        now.is_some() && !same(saved.as_deref(), now.as_deref(), key)
+    };
+    differs(&saved.etag, &now.etag, etag_key)
+        || differs(&saved.last_modified, &now.last_modified, str::trim)
+}
+
 /// Some servers flip between weak and strong forms of the same tag.
 fn etag_key(etag: &str) -> &str {
     let etag = etag.trim();

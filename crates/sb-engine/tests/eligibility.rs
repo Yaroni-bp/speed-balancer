@@ -323,7 +323,10 @@ async fn add_while_none_eligible(kit: &Testkit, engine: &Arc<Engine>, save: &Tem
     }
     wait_until(WAIT, || engine.session().active_channel_ids.is_empty()).await;
     let req = DownloadAddReq {
-        source: AddSource::Http { token },
+        source: AddSource::Http {
+            token,
+            mirrors: None,
+        },
         save_dir: save.path().to_string_lossy().into_owned(),
         channel_ids: kit.channel_ids(),
     };
@@ -375,7 +378,10 @@ async fn an_item_without_channels_skips_an_ineligible_default_route() {
     let url = kit.server.file_url().to_string();
     let token = engine.link_probe(probe_req(url)).await.unwrap().token;
     let req = DownloadAddReq {
-        source: AddSource::Http { token },
+        source: AddSource::Http {
+            token,
+            mirrors: None,
+        },
         save_dir: save.path().to_string_lossy().into_owned(),
         channel_ids: Vec::new(),
     };

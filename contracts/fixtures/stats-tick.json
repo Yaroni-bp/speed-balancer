@@ -24,11 +24,37 @@
       "etaSec": null,
       "channels": [],
       "checkedBytes": 402653184
+    },
+    {
+      "id": "7f8e2c1a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+      "bps": 13107200,
+      "doneBytes": 1048576000,
+      "etaSec": 387,
+      "channels": [
+        { "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "bps": 13107200, "share": 1.0, "rxBytes": 855638016 }
+      ]
     }
   ],
   "focus": {
     "id": "7f8e2c1a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
-    "segments": null,
+    "segments": {
+      "done": 123,
+      "active": 4,
+      "remaining": 602,
+      "perChannel": [{ "id": "{4d36e972-e325-11ce-bfc1-08002be10318}", "done": 100, "active": 4 }],
+      "doneRanges": [
+        [0, 1035993088],
+        [1040187392, 1044381696],
+        [1048576000, 1052770304],
+        [1056964608, 1061158912]
+      ],
+      "activeParts": [
+        { "channelId": "{4d36e972-e325-11ce-bfc1-08002be10318}", "start": 1031798784, "pos": 1035993088, "end": 1040187392 },
+        { "channelId": "{4d36e972-e325-11ce-bfc1-08002be10318}", "start": 1040187392, "pos": 1044381696, "end": 1048576000 },
+        { "channelId": "{4d36e972-e325-11ce-bfc1-08002be10318}", "start": 1048576000, "pos": 1052770304, "end": 1056964608 },
+        { "channelId": "{4d36e972-e325-11ce-bfc1-08002be10318}", "start": 1056964608, "pos": 1061158912, "end": 1065353216 }
+      ]
+    },
     "peersByChannel": null,
     "fileDoneBytes": null
   }

@@ -105,6 +105,7 @@ impl Engine {
         self: &Arc<Self>,
         req: &DownloadAddReq,
     ) -> Result<DownloadSummary, AppError> {
+        let _swap = self.torrent.swap.read().await;
         let (torrent, mut plan) = self.plan_add(req).await?;
         let session = self.torrent_session().await?;
         place(&session, &torrent, &mut plan).await?;

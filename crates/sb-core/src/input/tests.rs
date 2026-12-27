@@ -71,6 +71,36 @@ fn parse_magnet_requires_btih() {
 }
 
 #[test]
+fn check_mirrors_names_the_bad_link_by_index() {
+    let main = Url::parse("https://a.test/f.iso").unwrap();
+    let check = |links: &[&str]| {
+        let links: Vec<String> = links.iter().map(|l| (*l).to_owned()).collect();
+        check_mirrors(&main, &links)
+    };
+    let rejected = |reason: &str, index: i64| {
+        AppError::invalid_input("mirrors")
+            .with_param("reason", reason)
+            .with_param("index", index)
+    };
+    let good = "http://b.test/f.iso";
+    assert_eq!(check(&[good, "https://c.test/f"]).unwrap().len(), 2);
+    assert!(check(&[]).unwrap().is_empty());
+
+    let too_many = AppError::invalid_input("mirrors").with_param("reason", "too_many");
+    assert_eq!(check(&[good; MAX_MIRRORS + 1]).unwrap_err(), too_many);
+    // Equal to the main link or to another mirror only after parsing.
+    let same_as_main = check(&[good, " HTTPS://A.test:443/f.iso"]);
+    assert_eq!(same_as_main.unwrap_err(), rejected("duplicate", 1));
+    let repeated = check(&["https://c.test/f", good, "http://B.test:80/f.iso"]);
+    assert_eq!(repeated.unwrap_err(), rejected("duplicate", 2));
+    let magnet = format!("magnet:?xt=urn:btih:{HASH_HEX}");
+    for bad in ["ftp://b.test/f", "magnet:?dn=no-hash", magnet.as_str(), ""] {
+        let result = check(&[good, bad]);
+        assert_eq!(result.unwrap_err(), rejected("invalid_url", 1), "{bad:?}");
+    }
+}
+
+#[test]
 fn magnet_debug_shows_only_the_hash() {
     let link = parse_magnet(&format!(
         "magnet:?xt=urn:btih:{HASH_HEX}&tr=http://t.test/a?k=secret"

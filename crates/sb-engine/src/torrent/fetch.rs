@@ -99,24 +99,38 @@ impl Engine {
         // Registered before the session starts, so a cancel during a first start is not lost.
         let cancel = InspectGuard::register(self, inspect_id);
         tracing::info!(info_hash = %link.info_hash, "fetching torrent metadata");
-        let fetch = async {
-            let session = self.torrent_session().await?;
-            let opts = AddTorrentOptions {
-                list_only: true,
-                ..AddTorrentOptions::default()
-            };
-            session
-                .add_torrent(AddTorrent::from_url(magnet), Some(opts))
-                .await
-                .map_err(|_| invalid())
-        };
         let listed = tokio::select! {
-            res = fetch => res?,
+            res = self.list_magnet(&magnet) => res?,
             () = cancel.notify.notified() => return Err(AppError::new(ErrorCode::MetadataCancelled)),
         };
         match listed {
             AddTorrentResponse::ListOnly(listed) => inspect_bytes(&listed.torrent_bytes),
             _ => Err(AppError::new(ErrorCode::AlreadyExists)),
+        }
+    }
+
+    /// Starts again on the new session when the old one is replaced meanwhile. Holds no `swap` lock,
+    /// so a slow fetch never delays that.
+    async fn list_magnet(self: &Arc<Self>, magnet: &str) -> Result<AddTorrentResponse, AppError> {
+        let mut replaced = self.torrent.session_gen.subscribe();
+        loop {
+            replaced.mark_unchanged();
+            let session = self.torrent_session().await?;
+            let opts = AddTorrentOptions {
+                list_only: true,
+                ..AddTorrentOptions::default()
+            };
+            let listed = tokio::select! {
+                biased;
+                _ = replaced.changed() => continue,
+                listed = session.add_torrent(AddTorrent::from_url(magnet), Some(opts)) => listed,
+            };
+            match listed {
+                Ok(listed) => return Ok(listed),
+                // The replaced session's own errors mean nothing.
+                Err(_) if replaced.has_changed().unwrap_or(false) => {}
+                Err(_) => return Err(invalid()),
+            }
         }
     }
 }

@@ -4,5 +4,6 @@
   "files": [
     { "index": 0, "path": "debian-13.2.0-amd64-netinst.iso", "sizeBytes": 754974720, "selected": true },
     { "index": 1, "path": "SHA256SUMS", "sizeBytes": 512, "selected": false }
-  ]
+  ],
+  "doneRanges": null
 }

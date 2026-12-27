@@ -33,6 +33,7 @@ pub(super) async fn details(engine: &Engine, record: &DownloadRecord) -> Downloa
         id: record.id.clone(),
         source: DownloadSource::Torrent { info_hash },
         files: Some(files),
+        done_ranges: None,
     }
 }
 

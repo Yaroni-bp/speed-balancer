@@ -98,7 +98,8 @@ export function useAddSubmit(onDone: () => void) {
       setBusy(false);
     }
   };
-  return { busy, error, submit };
+  const clearError = () => setError(null);
+  return { busy, error, clearError, submit };
 }
 
 export type AddSubmit = ReturnType<typeof useAddSubmit>;

@@ -514,5 +514,6 @@ fn stored_torrent(save: &Path) -> DownloadRecord {
         start_now: false,
         from_browser: false,
         category: None,
+        mirrors: Vec::new(),
     }
 }

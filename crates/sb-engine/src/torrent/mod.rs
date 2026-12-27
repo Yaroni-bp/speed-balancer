@@ -7,10 +7,12 @@ mod control;
 mod delete;
 mod fetch;
 mod hold;
+mod incoming;
 mod inspect;
 mod layout;
 mod progress;
 mod release;
+mod restart;
 mod schedule_hold;
 mod seed;
 mod session;
@@ -23,9 +25,10 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use sb_core::api::{ChannelId, DownloadId, SeedPauseReason, SourceToken};
-use tokio::sync::Notify;
+use tokio::sync::{Notify, RwLock, watch};
 
 pub use delete::DeletePolicy;
+pub(crate) use incoming::run_incoming;
 pub use inspect::{InspectedTorrent, inspect_bytes};
 pub use seed::{
     PieceLayout, PlanFile, SEED_SHARE_MODE, SeedPlan, SeedPlans, SeedStorage, SeedStorageFactory,
@@ -76,6 +79,12 @@ struct Pending {
 
 /// Torrent state held by `Engine`.
 pub(crate) struct TorrentState {
+    /// Read-held by operations on the download session, write-held while it is replaced. Never
+    /// nested (a waiting writer blocks new readers); taken before `running`.
+    swap: RwLock<()>,
+    /// Bumped when the download session is about to be replaced.
+    session_gen: watch::Sender<u64>,
+    pub(crate) incoming: incoming::IncomingState,
     running: tokio::sync::Mutex<Option<session::Running>>,
     loaded: tokio::sync::OnceCell<()>,
     items: Mutex<BTreeMap<DownloadId, Item>>,
@@ -92,6 +101,9 @@ pub(crate) struct TorrentState {
 impl Default for TorrentState {
     fn default() -> Self {
         Self {
+            swap: RwLock::default(),
+            session_gen: watch::Sender::new(0),
+            incoming: incoming::IncomingState::default(),
             running: tokio::sync::Mutex::new(None),
             loaded: tokio::sync::OnceCell::new(),
             items: Mutex::new(BTreeMap::new()),
@@ -142,8 +154,9 @@ impl TorrentState {
         lock(&self.speeds).clone()
     }
 
-    /// Stops both librqbit sessions and the SOCKS server (engine shutdown).
+    /// Stops incoming peers, both librqbit sessions and the SOCKS server (engine shutdown).
     pub(crate) fn stop(&self) {
+        self.incoming.stop();
         self.seed.stop();
         if let Ok(mut running) = self.running.try_lock()
             && let Some(running) = running.take()

@@ -211,7 +211,10 @@ async fn add_token(
     save: &Path,
 ) -> Result<sb_core::api::DownloadSummary, AppError> {
     let req = DownloadAddReq {
-        source: AddSource::Http { token },
+        source: AddSource::Http {
+            token,
+            mirrors: None,
+        },
         save_dir: save.to_string_lossy().into_owned(),
         channel_ids: kit.channel_ids(),
     };

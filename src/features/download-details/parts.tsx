@@ -11,6 +11,7 @@ import { ICON } from "@/shared/ui/icon";
 import { SmallIconButton } from "@/shared/ui/small-icon-button";
 
 export const DASH = "—";
+export const NOTE_ICON = "mt-0.5 size-3.5 shrink-0 text-text-2";
 
 // Labels on `overlay` use text-2: text-3 is only 4.45:1 there (DESIGN §3 drawer).
 export const TABLE = "w-full table-fixed border-collapse text-[13px]";

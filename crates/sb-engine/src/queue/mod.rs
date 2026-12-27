@@ -138,6 +138,7 @@ pub(crate) fn summary(rec: &DownloadRecord) -> DownloadSummary {
         start_now: rec.start_now,
         from_browser: rec.from_browser,
         category: rec.category(),
+        mirrors: rec.mirror_statuses(),
     }
 }
 

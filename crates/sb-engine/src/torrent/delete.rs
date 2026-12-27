@@ -171,6 +171,7 @@ impl Engine {
         id: &str,
         policy: DeletePolicy,
     ) -> Result<(), AppError> {
+        let _swap = self.torrent.swap.read().await;
         let session = self.torrent_session().await?;
         let item = self.take_for_remove(id).await?;
         let delete = policy.allows(&item.record);
