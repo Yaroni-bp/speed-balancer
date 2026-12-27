@@ -53,7 +53,7 @@ The script downloads the latest installer, verifies it, and runs it. Speed Balan
 
 ### Installer
 
-1. Download `speedbalancer_0.1.0_x64-setup.exe` from [Releases](https://github.com/Yaroni-bp/speed-balancer/releases/latest).
+1. Download `speedbalancer_<version>_x64-setup.exe` from [Releases](https://github.com/Yaroni-bp/speed-balancer/releases/latest).
 2. Run the file and follow the steps.
 
 Requires Windows 10 or 11, 64-bit.
@@ -70,7 +70,7 @@ scripts/tc.sh scripts/install.sh      # fetch dependencies
 scripts/tc.sh scripts/build.sh app    # build the installer
 ```
 
-The installer is written to `out/app/speedbalancer_0.1.0_x64-setup.exe`.
+The installer is written to `out/app/speedbalancer_<version>_x64-setup.exe`.
 
 ## License
 

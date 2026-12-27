@@ -1,8 +1,8 @@
 # Speed Balancer one-line installer: downloads the latest release installer and launches it.
-# Usage: powershell -ep bypass -c "irm https://raw.githubusercontent.com/Yaroni-bp/download-balancer/main/install.ps1|iex"
+# Usage: powershell -ep bypass -c "irm https://raw.githubusercontent.com/Yaroni-bp/speed-balancer/main/install.ps1|iex"
 # Changes no system settings; the official installer asks for UAC itself.
 
-$SbReleaseApi = 'https://api.github.com/repos/Yaroni-bp/download-balancer/releases/latest'
+$SbReleaseApi = 'https://api.github.com/repos/Yaroni-bp/speed-balancer/releases/latest'
 $SbAssetPatterns = @('*_x64-setup.exe', '*-setup.exe')
 $SbDigestPrefix = 'sha256:'
 
@@ -61,5 +61,5 @@ try {
     Install-SpeedBalancer
 } catch {
     Write-Host "Install failed: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host 'Download the installer manually: https://github.com/Yaroni-bp/download-balancer/releases/latest'
+    Write-Host 'Download the installer manually: https://github.com/Yaroni-bp/speed-balancer/releases/latest'
 }
